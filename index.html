@@ -3,1006 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>虎虎单词库</title>
+  <title>虎虎学习小站</title>
+  <link rel="stylesheet" href="./shared/theme.css" />
   <style>
-    :root {
-      --bg: #fdfaf5;
-      --card: #ffffff;
-      --text: #222222;
-      --muted: #6b7280;
-      --primary: #ea580c;
-      --red: #dc2626;
-      --red-bg: #fef2f2;
-      --blue: #2563eb;
-      --blue-bg: #eff6ff;
-      --green: #16a34a;
-      --green-bg: #f0fdf4;
-      --border: #e5e7eb;
+    .hero {
+      padding: 8px 4px 16px;
+      text-align: center;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      color: var(--primary);
+    }
+    .hero p {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(253, 250, 245, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .brand { font-size: 18px; font-weight: 700; color: var(--primary); }
-    .icon-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .sync-bar {
-      font-size: 12px;
-      color: var(--muted);
-      padding: 6px 16px;
-      background: #fff8f1;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    nav {
-      display: flex;
-      gap: 8px;
-      padding: 10px 16px;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-    }
-    nav button {
-      flex: 1;
-      padding: 10px 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
       font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      color: var(--muted);
     }
-    nav button.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
     }
-    main { max-width: 680px; margin: 0 auto; padding: 16px; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .card {
+    .app-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text);
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
     }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 8px;
+    .app-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.08);
     }
-    .stat-box {
+    .app-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .app-icon {
+      width: 52px;
+      height: 52px;
       border-radius: 14px;
-      padding: 12px 8px;
-      text-align: center;
-      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
     }
-    .stat-red { background: var(--red-bg); color: var(--red); }
-    .stat-blue { background: var(--blue-bg); color: var(--blue); }
-    .stat-green { background: var(--green-bg); color: var(--green); }
-    .stat-num { font-size: 22px; display: block; margin-top: 2px; }
-    .today-bar {
-      text-align: center;
+    .app-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .app-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+    .app-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 14px;
+      gap: 8px;
     }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
-    input, select, textarea {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 15px;
-      background: #fff;
-      font-family: inherit;
+    .app-go {
+      color: var(--primary);
+      font-weight: 700;
+      white-space: nowrap;
     }
-    input.grow { flex: 1; min-width: 140px; }
-    textarea { width: 100%; resize: vertical; min-height: 70px; }
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-know { background: var(--green); color: #fff; flex: 1; padding: 15px; font-size: 17px; }
-    .btn-unknow { background: var(--red); color: #fff; flex: 1; padding: 15px; font-size: 17px; }
-    .btn-soft { background: #f3f4f6; color: var(--text); }
-    .word-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-      gap: 10px;
-    }
-    .word-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 8px;
+    .coming-note {
       text-align: center;
-      background: #fff;
-      cursor: pointer;
+      margin-top: 22px;
+      font-size: 13px;
+      color: var(--muted);
     }
-    .word-char {
-      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
-      font-size: 32px;
-      line-height: 1.2;
-      display: block;
-    }
-    .badge {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .s-unknown { background: var(--red-bg); color: var(--red); }
-    .s-unsure { background: var(--blue-bg); color: var(--blue); }
-    .s-known { background: var(--green-bg); color: var(--green); }
-    .review-card { text-align: center; padding: 26px 16px; }
-    .big-char {
-      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
-      font-size: 96px;
-      line-height: 1.2;
-      margin: 8px 0;
-      cursor: pointer;
-    }
-    .char-chip {
-      display: inline-block;
-      margin: 4px;
-      padding: 8px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 26px;
-      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
-      cursor: pointer;
-      background: #fff;
-      transition: transform 0.08s ease;
-    }
-    .char-chip:active { transform: scale(0.96); }
-    .char-chip.s-known {
-      background: var(--green-bg);
-      border-color: #86efac;
-      color: var(--green);
-    }
-    .char-chip.s-unsure {
-      background: var(--blue-bg);
-      border-color: var(--blue);
-      color: var(--blue);
-    }
-    .char-chip.s-unknown {
-      background: var(--red-bg);
-      border-color: var(--red);
-      color: var(--red);
-    }
-    .empty { text-align: center; color: var(--muted); padding: 28px 12px; }
-    .hint { font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">虎虎单词库</div>
-    <div class="row" style="margin:0;">
-      <button class="icon-btn" onclick="toggleSyncPanel()">云端同步</button>
-      <button class="icon-btn" id="soundBtn" onclick="toggleSound()">音效：开</button>
-      <button class="icon-btn" onclick="exportData()">导出</button>
-      <button class="icon-btn" onclick="document.getElementById('importFile').click()">导入</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    <div class="brand-wrap">
+      <div class="brand">虎虎学习小站</div>
     </div>
+    <span class="hint">Mia 的小工具合集</span>
   </header>
 
-  <div class="sync-bar">
-    <span id="syncStatus">存储模式：本地浏览器（未配置 GitHub 仓库同步）</span>
-    <button class="icon-btn" style="padding:3px 8px;font-size:12px;" onclick="pullFromGitHub(true)">立即拉取</button>
-  </div>
-
-  <div class="card" id="syncPanel" style="display:none;margin:12px 16px 0;">
-    <div style="font-weight:700;margin-bottom:8px;">GitHub 仓库云端同步（data.json）</div>
-    <div class="row">
-      <input id="ghOwner" style="width:110px" placeholder="用户名" />
-      <input id="ghRepo" style="width:110px" placeholder="仓库名" />
-      <input id="ghPath" style="width:115px" placeholder="文件路径" />
-    </div>
-    <div class="row">
-      <input id="ghToken" class="grow" type="password" placeholder="粘贴 Fine-grained GitHub Token" />
-      <button class="btn btn-primary" onclick="saveGhConfig()">保存并同步</button>
-    </div>
-  </div>
-
-  <nav>
-    <button id="tab-bank" class="active" onclick="switchTab('bank')">字库</button>
-    <button id="tab-review" onclick="switchTab('review')">复习</button>
-    <button id="tab-sentence" onclick="switchTab('sentence')">自动造句</button>
-  </nav>
-
   <main>
-    <div class="stats">
-      <div class="stat-box stat-green">认识<span class="stat-num" id="cnt-known">0</span></div>
-      <div class="stat-box stat-blue">不熟悉<span class="stat-num" id="cnt-unsure">0</span></div>
-      <div class="stat-box stat-red">不认识<span class="stat-num" id="cnt-unknown">0</span></div>
-    </div>
-    <div class="today-bar" id="todayStats">今日练习：已复习 0 字 · 新掌握 0 字</div>
-
-    <!-- 字库 -->
-    <section id="panel-bank" class="panel active">
-      <div class="card">
-        <div class="row">
-          <input id="charInput" class="grow" placeholder="输入单个或多个汉字，如：日月水火" />
-          <input id="noteInput" style="width:120px" placeholder="组词(可选)" />
-          <button class="btn btn-primary" onclick="addChars()">加入</button>
-        </div>
-        <div class="row" style="justify-content:space-between;margin-bottom:0;">
-          <span class="hint">点字卡可在“认识 / 不熟悉 / 不认识”间切换。</span>
-          <button class="icon-btn" onclick="togglePassageBox()">粘贴绘本段落提取生字</button>
-        </div>
-        <div id="passageBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
-          <textarea id="passageInput" placeholder="粘贴绘本故事或课文段落，自动过滤标点、重复字和已“认识”的字，只录入新生字..."></textarea>
-          <div class="row" style="justify-content:flex-end;margin-top:8px;margin-bottom:0;">
-            <button class="btn btn-primary" onclick="importFromPassage()">提取并加入生字</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <strong>我的字库</strong>
-          <select id="filterStatus" onchange="renderBank()">
-            <option value="all">全部状态</option>
-            <option value="known">认识</option>
-            <option value="unsure">不熟悉</option>
-            <option value="unknown">不认识</option>
-          </select>
-        </div>
-        <div id="wordList" class="word-grid"></div>
-      </div>
+    <section class="hero">
+      <h1>今天想练什么？</h1>
+      <p>选择一个小工具开始练习吧</p>
     </section>
 
-    <!-- 复习 -->
-    <section id="panel-review" class="panel">
-      <div class="card review-card" id="reviewBox"></div>
-    </section>
+    <section id="appGrid" class="app-grid"></section>
 
-    <!-- 自动造句 -->
-    <section id="panel-sentence" class="panel">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-          <label class="hint">
-            <input type="checkbox" id="includeUnknownInSentence" checked onchange="generateAutoSentence()" />
-            熟字带“不熟悉/不认识”的字造句
-          </label>
-          <button class="icon-btn" onclick="generateAutoSentence()">换一句</button>
-        </div>
-        <div class="hint">句中字块默认算“认识”；点一下变“不熟悉”，再点变“不认识”，最后点“确认并换下一句”。</div>
-      </div>
-      <div class="card" id="sentenceBox"></div>
-    </section>
+    <div class="coming-note">更多小练习持续增加中 ✨</div>
   </main>
 
   <script>
-    const STORAGE_KEY = "mia_hanzi_app_v1";
-    const GH_CFG_KEY = "mia_hanzi_gh_cfg_v1";
-    const DAILY_KEY = "mia_hanzi_daily_v1";
-    const STATUS_ORDER = ["known", "unsure", "unknown"];
-    const STATUS_LABEL = { known: "认识", unsure: "不熟悉", unknown: "不认识" };
-
-    const NOUN_CANDIDATES = [
-      "爸爸", "妈妈", "爷爷", "奶奶", "哥哥", "姐姐", "弟弟", "妹妹",
-      "宝宝", "小孩", "朋友", "老师", "同学", "我", "你", "他", "她",
-      "小鸟", "小鱼", "小猫", "小狗", "小兔", "小马", "小牛", "小羊",
-      "太阳", "月亮", "星星", "白云", "蓝天", "天上", "地上", "水里",
-      "红花", "绿叶", "大树", "小草", "高山", "小河", "大海", "小船",
-      "苹果", "西瓜", "香蕉", "米饭", "牛奶", "面包", "书包", "学校",
-      "公园", "家里", "院子", "汽车", "飞机", "火车", "眼睛", "小手"
-    ];
-    const VERB_PHRASE_CANDIDATES = [
-      "爱我", "爱你", "爱妈妈", "爱爸爸", "爱学习", "爱吃鱼", "爱吃苹果",
-      "在飞", "在天上飞", "在水里游", "在跑", "在笑", "在看书", "在画画",
-      "出来了", "长大了", "开花了", "真好", "真香", "真美", "真大", "真多",
-      "去上学", "去公园", "回家了", "一起玩", "拍拍手", "点点头"
-    ];
-    const LINKER_CANDIDATES = ["和", "在", "去", "有", "看", "吃", "爱", "是"];
-
-    let state = loadLocalState();
-    let ghCfg = loadGhConfig();
-    let daily = loadDailyStats();
-    let ghFileSha = null;
-    let pushTimer = null;
-    let soundOn = true;
-    let audioCtx = null;
-    let reviewQueue = [];
-    let currentReviewChar = null;
-    let currentSentenceText = "";
-    let activeSentenceChars = [];
-    let sentenceCharMarks = {};
-    let lastGeneratedSentence = "";
-
     function getTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    function loadDailyStats() {
-      const today = getTodayStr();
+    function getHanziSummary() {
       try {
-        const raw = localStorage.getItem(DAILY_KEY);
+        const raw = localStorage.getItem("mia_hanzi_app_v1");
+        if (raw) {
+          const words = Object.values((JSON.parse(raw) || {}).words || {});
+          if (words.length > 0) {
+            const known = words.filter(w => w.status === "known" || w.level === 2).length;
+            return `字库 ${words.length} 字 · 已认识 ${known} 字`;
+          }
+        }
+      } catch (e) {}
+      return "随时记录和复习生字";
+    }
+
+    function getClockSummary() {
+      try {
+        const raw = localStorage.getItem("mia_clock_daily_v1");
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.date === today) return parsed;
-        }
-      } catch (e) {}
-      return { date: today, reviewed: 0, mastered: 0 };
-    }
-
-    function recordProgress(reviewedDelta, masteredDelta) {
-      const today = getTodayStr();
-      if (daily.date !== today) daily = { date: today, reviewed: 0, mastered: 0 };
-      daily.reviewed += reviewedDelta;
-      daily.mastered += masteredDelta;
-      localStorage.setItem(DAILY_KEY, JSON.stringify(daily));
-      renderTodayStats();
-    }
-
-    function renderTodayStats() {
-      const el = document.getElementById("todayStats");
-      if (el) el.textContent = `今日练习：已复习 ${daily.reviewed} 字 · 新掌握 ${daily.mastered} 字`;
-    }
-
-    function normalizeStatus(w) {
-      if (w && STATUS_LABEL[w.status]) return w.status;
-      if (w && w.level === 2) return "known";
-      if (w && w.level === 1) return "unsure";
-      return "unknown";
-    }
-
-    function normalizeState(rawObj) {
-      const words = {};
-      const src = (rawObj && typeof rawObj.words === "object") ? rawObj.words : {};
-      Object.keys(src).forEach(ch => {
-        const item = src[ch] || {};
-        words[ch] = {
-          char: ch,
-          status: normalizeStatus(item),
-          note: item.note || ""
-        };
-      });
-      return { words };
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return normalizeState(JSON.parse(raw));
-      } catch (e) {}
-      return { words: {} };
-    }
-
-    function loadGhConfig() {
-      try {
-        const raw = localStorage.getItem(GH_CFG_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { owner: "mhtan", repo: "Mia", path: "data.json", token: "" };
-    }
-
-    function setSyncStatus(msg) {
-      const el = document.getElementById("syncStatus");
-      if (el) el.textContent = msg;
-    }
-
-    function hasGhConfig() {
-      return Boolean(ghCfg.owner && ghCfg.repo && ghCfg.path && ghCfg.token);
-    }
-
-    function toggleSyncPanel() {
-      const panel = document.getElementById("syncPanel");
-      const show = panel.style.display === "none";
-      panel.style.display = show ? "block" : "none";
-      if (show) {
-        document.getElementById("ghOwner").value = ghCfg.owner || "mhtan";
-        document.getElementById("ghRepo").value = ghCfg.repo || "Mia";
-        document.getElementById("ghPath").value = ghCfg.path || "data.json";
-        document.getElementById("ghToken").value = ghCfg.token || "";
-      }
-    }
-
-    function togglePassageBox() {
-      const box = document.getElementById("passageBox");
-      box.style.display = box.style.display === "none" ? "block" : "none";
-    }
-
-    async function saveGhConfig() {
-      ghCfg = {
-        owner: document.getElementById("ghOwner").value.trim(),
-        repo: document.getElementById("ghRepo").value.trim(),
-        path: document.getElementById("ghPath").value.trim() || "data.json",
-        token: document.getElementById("ghToken").value.trim()
-      };
-      localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg));
-      document.getElementById("syncPanel").style.display = "none";
-      if (!hasGhConfig()) {
-        setSyncStatus("存储模式：本地浏览器（未配置完整 GitHub 信息）");
-        return;
-      }
-      setSyncStatus("云端同步：正在连接 GitHub...");
-      await pullFromGitHub(false);
-      await pushToGitHub();
-    }
-
-    function toBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      bytes.forEach(b => { bin += String.fromCharCode(b); });
-      return btoa(bin);
-    }
-
-    function fromBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ""));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    async function pullFromGitHub(showAlert) {
-      if (!hasGhConfig()) {
-        if (showAlert) alert("请先点右上角“云端同步”填入用户名、仓库名和 Token。");
-        return;
-      }
-      const url = `https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${ghCfg.path}`;
-      try {
-        const res = await fetch(url, {
-          headers: {
-            "Authorization": `Bearer ${ghCfg.token}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-        if (!res.ok) {
-          setSyncStatus(`云端读取失败（状态码 ${res.status}）`);
-          if (showAlert) alert(`读取失败：${res.status}`);
-          return;
-        }
-        const data = await res.json();
-        ghFileSha = data.sha || null;
-        if (data.content) {
-          const decoded = fromBase64Utf8(data.content).trim();
-          if (decoded) {
-            const parsed = normalizeState(JSON.parse(decoded));
-            const cloudCount = Object.keys(parsed.words).length;
-            const localCount = Object.keys(state.words).length;
-            if (cloudCount > 0 || localCount === 0) {
-              state = parsed;
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              renderBank();
-            }
+          if (parsed && parsed.date === getTodayStr() && parsed.total > 0) {
+            return `今日已答 ${parsed.total} 题 · 答对 ${parsed.correct} 题`;
           }
         }
-        setSyncStatus(`云端同步正常（${ghCfg.owner}/${ghCfg.repo}/${ghCfg.path}）`);
-      } catch (e) {
-        setSyncStatus("云端同步：网络异常，已使用本地数据");
-      }
-    }
-
-    async function pushToGitHub(isRetry = false) {
-      if (!hasGhConfig()) return;
-      const url = `https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${ghCfg.path}`;
-      try {
-        if (!ghFileSha) {
-          const getRes = await fetch(url, {
-            headers: {
-              "Authorization": `Bearer ${ghCfg.token}`,
-              "Accept": "application/vnd.github+json"
-            }
-          });
-          if (getRes.ok) {
-            const getData = await getRes.json();
-            ghFileSha = getData.sha || null;
-          }
-        }
-        const payload = {
-          message: "sync huhu hanzi data",
-          content: toBase64Utf8(JSON.stringify(state, null, 2))
-        };
-        if (ghFileSha) payload.sha = ghFileSha;
-
-        const putRes = await fetch(url, {
-          method: "PUT",
-          headers: {
-            "Authorization": `Bearer ${ghCfg.token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (putRes.status === 409 && !isRetry) {
-          ghFileSha = null;
-          return pushToGitHub(true);
-        }
-
-        if (putRes.ok) {
-          const putData = await putRes.json();
-          if (putData.content && putData.content.sha) ghFileSha = putData.content.sha;
-          setSyncStatus(`已同步至 ${ghCfg.owner}/${ghCfg.repo}/${ghCfg.path}`);
-        } else {
-          setSyncStatus(`云端写入失败（状态码 ${putRes.status}）`);
-        }
-      } catch (e) {
-        setSyncStatus("云端写入失败（网络离线，已保存在本地）");
-      }
-    }
-
-    function scheduleGitHubPush() {
-      if (!hasGhConfig()) return;
-      clearTimeout(pushTimer);
-      setSyncStatus("云端同步：准备推送最新字库...");
-      pushTimer = setTimeout(() => { pushToGitHub(); }, 600);
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateStats();
-      scheduleGitHubPush();
-    }
-
-    function speakText(text) {
-      if (!text || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "zh-CN";
-        utter.rate = 0.85;
-        window.speechSynthesis.speak(utter);
       } catch (e) {}
+      return "12 小时指针 + 数字时钟";
     }
 
-    function playTone(type) {
-      if (!soundOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        if (type === "know") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(783.99, now + 0.09);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now); osc.stop(now + 0.28);
-        } else if (type === "unknow") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(349.23, now);
-          osc.frequency.setValueAtTime(293.66, now + 0.11);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now); osc.stop(now + 0.28);
-        } else {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(600, now);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-          osc.start(now); osc.stop(now + 0.07);
-        }
-      } catch (e) {}
-    }
-
-    function toggleSound() {
-      soundOn = !soundOn;
-      document.getElementById("soundBtn").textContent = "音效：" + (soundOn ? "开" : "关");
-      if (soundOn) playTone("tap");
-    }
-
-    function switchTab(tab) {
-      playTone("tap");
-      ["bank", "review", "sentence"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-        document.getElementById("panel-" + t).classList.toggle("active", t === tab);
-      });
-      if (tab === "bank") renderBank();
-      if (tab === "review") startReviewRound();
-      if (tab === "sentence") generateAutoSentence();
-    }
-
-    function updateStats() {
-      let cKnown = 0, cUnsure = 0, cUnknown = 0;
-      Object.values(state.words).forEach(w => {
-        const s = normalizeStatus(w);
-        if (s === "known") cKnown++;
-        else if (s === "unsure") cUnsure++;
-        else cUnknown++;
-      });
-      document.getElementById("cnt-known").textContent = cKnown;
-      document.getElementById("cnt-unsure").textContent = cUnsure;
-      document.getElementById("cnt-unknown").textContent = cUnknown;
-      renderTodayStats();
-    }
-
-    function addChars() {
-      const raw = document.getElementById("charInput").value.trim();
-      const note = document.getElementById("noteInput").value.trim();
-      const chars = [...raw].filter(ch => /[\u4e00-\u9fa5]/.test(ch));
-      if (!chars.length) return;
-      chars.forEach(ch => {
-        if (!state.words[ch]) {
-          state.words[ch] = { char: ch, status: "unknown", note: note || "" };
-        } else if (note) {
-          state.words[ch].note = note;
-        }
-      });
-      document.getElementById("charInput").value = "";
-      document.getElementById("noteInput").value = "";
-      playTone("know");
-      saveState();
-      renderBank();
-    }
-
-    function importFromPassage() {
-      const raw = document.getElementById("passageInput").value.trim();
-      const chars = [...new Set([...raw].filter(ch => /[\u4e00-\u9fa5]/.test(ch)))];
-      if (!chars.length) return;
-      let addedCount = 0;
-      chars.forEach(ch => {
-        if (!state.words[ch]) {
-          state.words[ch] = { char: ch, status: "unknown", note: "" };
-          addedCount++;
-        }
-      });
-      document.getElementById("passageInput").value = "";
-      document.getElementById("passageBox").style.display = "none";
-      playTone("know");
-      saveState();
-      renderBank();
-      alert(`已提取 ${chars.length} 个不重复汉字，其中新加入 ${addedCount} 个生字（已自动跳过字库里原本就有的字）。`);
-    }
-
-    function cycleWord(ch) {
-      const w = state.words[ch];
-      if (!w) return;
-      const cur = normalizeStatus(w);
-      const next = STATUS_ORDER[(STATUS_ORDER.indexOf(cur) + 1) % STATUS_ORDER.length];
-      w.status = next;
-      if (cur !== "known" && next === "known") recordProgress(0, 1);
-      playTone("tap");
-      saveState();
-      renderBank();
-    }
-
-    function deleteWord(e, ch) {
-      e.stopPropagation();
-      if (!confirm(`确定要从字库里删除“${ch}”吗？`)) return;
-      delete state.words[ch];
-      playTone("tap");
-      saveState();
-      renderBank();
-    }
-
-    function renderBank() {
-      updateStats();
-      const filter = document.getElementById("filterStatus").value;
-      const box = document.getElementById("wordList");
-      const items = Object.values(state.words).filter(w => filter === "all" || normalizeStatus(w) === filter);
-      if (!items.length) {
-        box.innerHTML = '<div class="empty" style="grid-column:1/-1;">字库还没有汉字，请在上方输入添加。</div>';
-        return;
+    const APPS = [
+      {
+        title: "虎虎单词本",
+        desc: "汉字收集、闪卡复习、绘本提取与自动造句",
+        href: "./hanzi/",
+        icon: "📖",
+        iconBg: "#fff7ed",
+        summary: getHanziSummary
+      },
+      {
+        title: "虎虎认时钟",
+        desc: "12 小时模拟表盘与数字时钟对照、拨针练习",
+        href: "./clock/",
+        icon: "🕒",
+        iconBg: "#eff6ff",
+        summary: getClockSummary
       }
-      box.innerHTML = items.map(w => {
-        const s = normalizeStatus(w);
-        return `
-          <div class="word-item" onclick="cycleWord('${w.char}')">
-            <span class="word-char">${w.char}</span>
-            <span class="badge s-${s}">${STATUS_LABEL[s]}</span>
-            ${w.note ? `<div class="hint" style="margin-top:4px">${w.note}</div>` : ""}
-            <div style="margin-top:6px"><span class="hint" onclick="deleteWord(event,'${w.char}')">删除</span></div>
+    ];
+
+    const grid = document.getElementById("appGrid");
+    grid.innerHTML = APPS.map(app => `
+      <a class="app-card" href="${app.href}">
+        <div class="app-top">
+          <div class="app-icon" style="background:${app.iconBg};">${app.icon}</div>
+          <div>
+            <h2 class="app-title">${app.title}</h2>
+            <p class="app-desc">${app.desc}</p>
           </div>
-        `;
-      }).join("");
-    }
-
-    function pickRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function startReviewRound() {
-      const all = Object.values(state.words);
-      if (!all.length) {
-        document.getElementById("reviewBox").innerHTML = '<div class="empty">字库为空，先去“字库”添加汉字吧。</div>';
-        return;
-      }
-      const unknowns = shuffle(all.filter(w => normalizeStatus(w) === "unknown"));
-      const unsures = shuffle(all.filter(w => normalizeStatus(w) === "unsure"));
-      const knowns = shuffle(all.filter(w => normalizeStatus(w) === "known"));
-
-      const priorityPool = [...unknowns, ...unsures];
-      const queue = [];
-      let knownIdx = 0;
-
-      priorityPool.forEach((w, i) => {
-        queue.push(w.char);
-        if ((i + 1) % 3 === 0 && knownIdx < knowns.length) {
-          queue.push(knowns[knownIdx++].char);
-        }
-      });
-      while (knownIdx < knowns.length) {
-        queue.push(knowns[knownIdx++].char);
-      }
-
-      reviewQueue = queue;
-      nextReviewCard();
-    }
-
-    function nextReviewCard() {
-      if (!reviewQueue.length) {
-        startReviewRound();
-        return;
-      }
-      currentReviewChar = reviewQueue.shift();
-      const w = state.words[currentReviewChar];
-      const s = normalizeStatus(w);
-      document.getElementById("reviewBox").innerHTML = `
-        <div class="row" style="justify-content:center;margin-bottom:4px;">
-          <span class="hint">当前状态：<span class="badge s-${s}">${STATUS_LABEL[s]}</span></span>
-          <button class="icon-btn" onclick="speakText('${w.char}')">🔊 读一遍</button>
         </div>
-        <div class="big-char" onclick="speakText('${w.char}')">${w.char}</div>
-        ${w.note ? `<div class="hint" style="margin-bottom:16px">组词提示：${w.note}</div>` : '<div style="height:16px"></div>'}
-        <div class="row">
-          <button class="btn btn-unknow" onclick="answerWord('unknown')">不认识</button>
-          <button class="btn btn-soft" style="flex:1;padding:15px;font-size:17px;background:var(--blue-bg);color:var(--blue);" onclick="answerWord('unsure')">不熟悉</button>
-          <button class="btn btn-know" onclick="answerWord('known')">认识</button>
+        <div class="app-footer">
+          <span>${app.summary()}</span>
+          <span class="app-go">进入 →</span>
         </div>
-      `;
-    }
-
-    function answerWord(nextStatus) {
-      const w = state.words[currentReviewChar];
-      if (!w) return;
-      const prevStatus = normalizeStatus(w);
-      w.status = nextStatus;
-
-      if (nextStatus === "known") {
-        playTone("know");
-        recordProgress(1, prevStatus !== "known" ? 1 : 0);
-      } else if (nextStatus === "unsure") {
-        playTone("tap");
-        recordProgress(1, 0);
-        reviewQueue.splice(Math.min(3, reviewQueue.length), 0, w.char);
-      } else {
-        playTone("unknow");
-        recordProgress(1, 0);
-        reviewQueue.splice(Math.min(2, reviewQueue.length), 0, w.char);
-      }
-      saveState();
-      nextReviewCard();
-    }
-
-    function generateAutoSentence() {
-      const sBox = document.getElementById("sentenceBox");
-      const includeTarget = document.getElementById("includeUnknownInSentence").checked;
-      const allWords = Object.values(state.words);
-      if (!allWords.length) {
-        activeSentenceChars = [];
-        currentSentenceText = "";
-        sentenceCharMarks = {};
-        sBox.innerHTML = '<div class="empty">字库还没有字，先去“字库”添加几个汉字吧。</div>';
-        return;
-      }
-
-      const knownSet = new Set();
-      const targetSet = new Set();
-      const poolSet = new Set();
-
-      allWords.forEach(w => {
-        const st = normalizeStatus(w);
-        if (st === "known") {
-          knownSet.add(w.char);
-          poolSet.add(w.char);
-        } else if (includeTarget) {
-          targetSet.add(w.char);
-          poolSet.add(w.char);
-        }
-      });
-
-      if (poolSet.size === 0) {
-        activeSentenceChars = [];
-        currentSentenceText = "";
-        sentenceCharMarks = {};
-        sBox.innerHTML = '<div class="empty">当前没有已“认识”的字，请勾选上方选项用生字一起造句。</div>';
-        return;
-      }
-
-      const canBuild = str => [...str].every(ch => poolSet.has(ch));
-      const nouns = NOUN_CANDIDATES.filter(canBuild);
-      const vps = VERB_PHRASE_CANDIDATES.filter(canBuild);
-      const linkers = LINKER_CANDIDATES.filter(canBuild);
-      const notes = allWords
-        .map(w => (w.note || "").replace(/[^\u4e00-\u9fa5]/g, ""))
-        .filter(n => n.length >= 2 && canBuild(n));
-
-      const rawCandidates = new Set();
-
-      nouns.forEach(n => {
-        vps.forEach(vp => {
-          if (!vp.includes(n)) rawCandidates.add(n + vp);
-        });
-      });
-
-      nouns.forEach(n1 => {
-        linkers.forEach(lk => {
-          nouns.forEach(n2 => {
-            if (n1 !== n2) rawCandidates.add(n1 + lk + n2);
-          });
-        });
-      });
-
-      const chunks = [...new Set([...nouns, ...notes, ...vps])];
-      if (chunks.length >= 2) {
-        for (let i = 0; i < 14; i++) {
-          const picked = shuffle(chunks).slice(0, Math.min(3, chunks.length)).join("");
-          if (picked.length >= 3 && picked.length <= 9) rawCandidates.add(picked);
-        }
-      }
-
-      const poolArr = [...poolSet];
-      if (rawCandidates.size === 0) {
-        for (let i = 0; i < 10; i++) {
-          const len = Math.min(poolArr.length, 3 + Math.floor(Math.random() * 3));
-          rawCandidates.add(shuffle(poolArr).slice(0, len).join(""));
-        }
-      }
-
-      const allList = [...rawCandidates].filter(s => s !== lastGeneratedSentence);
-      const scored = (allList.length ? allList : [...rawCandidates]).map(s => {
-        const uniqueChars = [...new Set([...s])];
-        const targetCount = uniqueChars.filter(ch => targetSet.has(ch)).length;
-        const knownCount = uniqueChars.filter(ch => knownSet.has(ch)).length;
-        let score = 0;
-        if (includeTarget && targetSet.size > 0) {
-          if (targetCount >= 1 && targetCount <= 2) score += 20;
-          else if (targetCount > 2) score += 8;
-        }
-        score += knownCount * 2;
-        return { s, score };
-      });
-
-      scored.sort((a, b) => b.score - a.score || Math.random() - 0.5);
-      const topPool = scored.slice(0, Math.min(4, scored.length)).map(x => x.s);
-      const chosen = pickRandom(topPool);
-
-      lastGeneratedSentence = chosen;
-      currentSentenceText = chosen;
-      activeSentenceChars = [...new Set([...chosen])];
-
-      sentenceCharMarks = {};
-      activeSentenceChars.forEach(ch => {
-        sentenceCharMarks[ch] = "known";
-      });
-
-      renderSentenceCard();
-    }
-
-    function renderSentenceCard() {
-      const sBox = document.getElementById("sentenceBox");
-      if (!currentSentenceText) return;
-
-      const chipsHtml = [...currentSentenceText].map((ch, idx) => {
-        const st = sentenceCharMarks[ch] || "known";
-        return `<span class="char-chip s-${st}" id="smark-${idx}" onclick="cycleSentenceChar('${ch}')">${ch}<div style="font-size:10px;line-height:1.1;margin-top:2px;">${STATUS_LABEL[st]}</div></span>`;
-      }).join("");
-
-      sBox.innerHTML = `
-        <div class="row" style="justify-content:space-between;margin-bottom:0;">
-          <span class="hint">默认“认识” · 点字切换状态</span>
-          <button class="icon-btn" onclick="speakText('${currentSentenceText}')">🔊 读一遍</button>
-        </div>
-        <div style="margin:16px 0;text-align:center;">${chipsHtml}</div>
-        <div class="row" style="margin-bottom:0;">
-          <button class="btn btn-primary" style="flex:1;padding:14px;" onclick="submitSentenceMarks()">确认并换下一句</button>
-        </div>
-      `;
-    }
-
-    function cycleSentenceChar(ch) {
-      playTone("tap");
-      const cur = sentenceCharMarks[ch] || "known";
-      const next = STATUS_ORDER[(STATUS_ORDER.indexOf(cur) + 1) % STATUS_ORDER.length];
-      sentenceCharMarks[ch] = next;
-      renderSentenceCard();
-    }
-
-    function submitSentenceMarks() {
-      if (!activeSentenceChars.length) return;
-      let hasHard = false;
-      let newlyMastered = 0;
-
-      activeSentenceChars.forEach(ch => {
-        const target = sentenceCharMarks[ch] || "known";
-        if (target === "unknown") hasHard = true;
-        const w = state.words[ch];
-        if (!w) return;
-        const prev = normalizeStatus(w);
-        w.status = target;
-        if (target === "known" && prev !== "known") newlyMastered++;
-      });
-
-      playTone(hasHard ? "unknow" : "know");
-      recordProgress(activeSentenceChars.length, newlyMastered);
-      saveState();
-      renderBank();
-      generateAutoSentence();
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "huhu-hanzi-backup.json";
-      a.click();
-    }
-
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = normalizeState(JSON.parse(reader.result));
-          state = parsed;
-          saveState();
-          renderBank();
-          playTone("know");
-        } catch (err) {}
-      };
-      reader.readAsText(file);
-    }
-
-    updateStats();
-    renderBank();
-    if (hasGhConfig()) {
-      setSyncStatus(`云端同步已就绪（${ghCfg.owner}/${ghCfg.repo}/${ghCfg.path}）`);
-      pullFromGitHub(false);
-    }
+      </a>
+    `).join("");
   </script>
 </body>
 </html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>虎虎认时钟</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .clock-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .clock-svg {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      touch-action: none;
+      user-select: none;
+      cursor: pointer;
+    }
+    .digital-box {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      background: #fdfaf5;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 22px;
+      font-variant-numeric: tabular-nums;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .dig-hour { color: var(--primary); }
+    .dig-sep { color: var(--muted); }
+    .dig-min { color: var(--blue); }
+    .zh-time {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-btn:active { transform: scale(0.97); }
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .option-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .option-btn .opt-dig {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .option-btn .opt-zh {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .option-btn.correct {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .feedback-banner {
+      width: 100%;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      display: none;
+    }
+    .feedback-banner.ok {
+      display: block;
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .feedback-banner.err {
+      display: block;
+      background: var(--red-bg);
+      color: var(--red);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-wrap">
+      <a class="back-link" href="../">← 首页</a>
+      <div class="brand">虎虎认时钟</div>
+    </div>
+    <div class="row" style="margin:0;">
+      <button class="icon-btn" id="soundBtn" onclick="toggleSound()">音效：开</button>
+    </div>
+  </header>
+
+  <nav>
+    <button id="tab-explore" class="active" onclick="switchTab('explore')">自由拨表</button>
+    <button id="tab-quiz" onclick="switchTab('quiz')">认表练习</button>
+  </nav>
+
+  <main>
+    <div class="today-bar" id="todayStats">今日练习：已答 0 题 · 答对 0 题</div>
+
+    <!-- 自由拨表 -->
+    <section id="panel-explore" class="panel active">
+      <div class="card clock-stage">
+        <div class="row" style="width:100%;justify-content:space-between;margin-bottom:0;">
+          <label class="hint" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="showMinLabels" checked onchange="renderExploreClock()" />
+            显示分钟数字
+          </label>
+          <button class="icon-btn" onclick="speakCurrentTime()">🔊 读一遍</button>
+        </div>
+
+        <svg id="exploreClock" class="clock-svg" viewBox="0 0 260 260" aria-label="12小时模拟时钟"></svg>
+
+        <div class="legend">
+          <span><i class="dot" style="background:var(--primary)"></i>短针：时针</span>
+          <span><i class="dot" style="background:var(--blue)"></i>长针：分针（可拖动）</span>
+        </div>
+
+        <div class="digital-box" aria-live="polite">
+          <span class="dig-hour" id="expHour">08</span>
+          <span class="dig-sep">:</span>
+          <span class="dig-min" id="expMin">30</span>
+        </div>
+        <div class="zh-time" id="expZh">八点半</div>
+
+        <div class="ctrl-grid">
+          <button class="ctrl-btn" onclick="shiftTime(-60)">-1 小时</button>
+          <button class="ctrl-btn" onclick="shiftTime(60)">+1 小时</button>
+          <button class="ctrl-btn" onclick="setRandomExplore()">随机时间</button>
+          <button class="ctrl-btn" onclick="shiftTime(-5)">-5 分钟</button>
+          <button class="ctrl-btn" onclick="shiftTime(5)">+5 分钟</button>
+          <button class="ctrl-btn" onclick="shiftTime(1)">+1 分钟</button>
+        </div>
+        <div class="row" style="width:100%;margin-bottom:0;">
+          <button class="btn btn-soft" style="flex:1;" onclick="setNowExplore()">设为现在时间</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 认表练习 -->
+    <section id="panel-quiz" class="panel">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:0;">
+          <select id="quizLevel" onchange="nextQuestion()">
+            <option value="hour">整点</option>
+            <option value="half" selected>整点与半点</option>
+            <option value="five">5 分钟间隔</option>
+            <option value="any">任意分钟</option>
+          </select>
+          <select id="quizMode" onchange="nextQuestion()">
+            <option value="pick" selected>看表选时间</option>
+            <option value="set">看时间拨表</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card clock-stage" id="quizCard">
+        <div id="quizPromptWrap" style="text-align:center;"></div>
+        <svg id="quizClock" class="clock-svg" viewBox="0 0 260 260" aria-label="练习时钟"></svg>
+        <div id="quizControls" style="width:100%;"></div>
+        <div id="quizFeedback" class="feedback-banner"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/audio.js"></script>
+  <script>
+    const CLOCK_DAILY_KEY = "mia_clock_daily_v1";
+    const ZH_DIGITS = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+
+    let expHour = 8;
+    let expMin = 30;
+    let quizTarget = { hour: 3, min: 30 };
+    let quizUser = { hour: 12, min: 0 };
+    let quizAnswered = false;
+    let daily = loadDaily();
+
+    function toggleSound() { MiaAudio.toggleSound(document.getElementById("soundBtn")); }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadDaily() {
+      const today = getTodayStr();
+      try {
+        const raw = localStorage.getItem(CLOCK_DAILY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.date === today) return parsed;
+        }
+      } catch (e) {}
+      return { date: today, total: 0, correct: 0 };
+    }
+
+    function recordQuiz(isCorrect) {
+      const today = getTodayStr();
+      if (daily.date !== today) daily = { date: today, total: 0, correct: 0 };
+      daily.total += 1;
+      if (isCorrect) daily.correct += 1;
+      localStorage.setItem(CLOCK_DAILY_KEY, JSON.stringify(daily));
+      renderTodayStats();
+    }
+
+    function renderTodayStats() {
+      document.getElementById("todayStats").textContent = `今日练习：已答 ${daily.total} 题 · 答对 ${daily.correct} 题`;
+    }
+
+    function numToZh(n) {
+      if (n <= 10) return ZH_DIGITS[n];
+      if (n < 20) return "十" + (n % 10 ? ZH_DIGITS[n % 10] : "");
+      const tens = Math.floor(n / 10);
+      const ones = n % 10;
+      return ZH_DIGITS[tens] + "十" + (ones ? ZH_DIGITS[ones] : "");
+    }
+
+    function formatDigital(h12, m) {
+      return `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function formatChineseTime(h12, m) {
+      const zhHour = h12 === 2 ? "两" : numToZh(h12);
+      if (m === 0) return `${zhHour}点整`;
+      if (m === 30) return `${zhHour}点半`;
+      if (m < 10) return `${zhHour}点零${numToZh(m)}分`;
+      return `${zhHour}点${numToZh(m)}分`;
+    }
+
+    function normalize12Hour(h) {
+      const mod = ((h - 1) % 12 + 12) % 12;
+      return mod + 1;
+    }
+
+    function polarPoint(cx, cy, r, degFromTop) {
+      const rad = (degFromTop - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function drawClockSvg(svgEl, hour12, minute, opts = {}) {
+      const cx = 130, cy = 130, r = 114;
+      const showMinNums = Boolean(opts.showMinLabels);
+      const interactive = Boolean(opts.interactive);
+      let parts = [];
+
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#e5e7eb" stroke-width="4" />`);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r - 6}" fill="none" stroke="#fff7ed" stroke-width="3" />`);
+
+      for (let i = 0; i < 60; i++) {
+        const angle = i * 6;
+        const isHourTick = i % 5 === 0;
+        const p1 = polarPoint(cx, cy, isHourTick ? r - 14 : r - 9, angle);
+        const p2 = polarPoint(cx, cy, r - 3, angle);
+        parts.push(
+          `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${isHourTick ? "#374151" : "#d1d5db"}" stroke-width="${isHourTick ? 2.5 : 1.2}" stroke-linecap="round" />`
+        );
+      }
+
+      for (let h = 1; h <= 12; h++) {
+        const p = polarPoint(cx, cy, r - 25, h * 30);
+        parts.push(
+          `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="#222222">${h}</text>`
+        );
+        if (showMinNums) {
+          const mp = polarPoint(cx, cy, r - 50, h * 30);
+          const minVal = h === 12 ? "00" : String(h * 5);
+          parts.push(
+            `<text x="${mp.x.toFixed(1)}" y="${mp.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#60a5fa">${minVal}</text>`
+          );
+        }
+      }
+
+      const hourAngle = (hour12 % 12) * 30 + minute * 0.5;
+      const minAngle = minute * 6;
+      const hourTip = polarPoint(cx, cy, 50, hourAngle);
+      const minTip = polarPoint(cx, cy, 76, minAngle);
+
+      parts.push(
+        `<line x1="${cx}" y1="${cy}" x2="${hourTip.x.toFixed(1)}" y2="${hourTip.y.toFixed(1)}" stroke="#ea580c" stroke-width="7" stroke-linecap="round" />`
+      );
+      parts.push(
+        `<line x1="${cx}" y1="${cy}" x2="${minTip.x.toFixed(1)}" y2="${minTip.y.toFixed(1)}" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round" />`
+      );
+
+      if (interactive) {
+        parts.push(
+          `<circle cx="${minTip.x.toFixed(1)}" cy="${minTip.y.toFixed(1)}" r="8" fill="#2563eb" fill-opacity="0.22" stroke="#2563eb" stroke-width="1.5" />`
+        );
+      }
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="6" fill="#222222" />`);
+
+      svgEl.innerHTML = parts.join("");
+    }
+
+    function bindClockDrag(svgEl, getTime, setTime, onRelease) {
+      let dragging = false;
+      let dragTarget = "minute";
+
+      function pointerToAngle(evt) {
+        const rect = svgEl.getBoundingClientRect();
+        const clientX = evt.clientX;
+        const clientY = evt.clientY;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const distRatio = Math.hypot(dx, dy) / (rect.width / 2);
+        let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+        if (deg < 0) deg += 360;
+        return { deg, distRatio };
+      }
+
+      function applyPointer(evt) {
+        const { deg } = pointerToAngle(evt);
+        const cur = getTime();
+        if (dragTarget === "hour") {
+          const h = Math.round(deg / 30) || 12;
+          setTime(normalize12Hour(h), cur.min);
+        } else {
+          const newMin = Math.round(deg / 6) % 60;
+          let nextHour = cur.hour;
+          if (cur.min > 45 && newMin < 15) nextHour = normalize12Hour(nextHour + 1);
+          else if (cur.min < 15 && newMin > 45) nextHour = normalize12Hour(nextHour - 1);
+          setTime(nextHour, newMin);
+        }
+      }
+
+      svgEl.addEventListener("pointerdown", evt => {
+        if (svgEl.dataset.interactive !== "1") return;
+        dragging = true;
+        svgEl.setPointerCapture(evt.pointerId);
+        const { distRatio } = pointerToAngle(evt);
+        dragTarget = distRatio < 0.45 ? "hour" : "minute";
+        applyPointer(evt);
+      });
+
+      svgEl.addEventListener("pointermove", evt => {
+        if (!dragging) return;
+        applyPointer(evt);
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        MiaAudio.playTone("tap");
+        if (onRelease) onRelease();
+      }
+      svgEl.addEventListener("pointerup", endDrag);
+      svgEl.addEventListener("pointercancel", endDrag);
+    }
+
+    function renderExploreClock() {
+      const svg = document.getElementById("exploreClock");
+      svg.dataset.interactive = "1";
+      const showMinLabels = document.getElementById("showMinLabels").checked;
+      drawClockSvg(svg, expHour, expMin, { showMinLabels, interactive: true });
+      document.getElementById("expHour").textContent = String(expHour).padStart(2, "0");
+      document.getElementById("expMin").textContent = String(expMin).padStart(2, "0");
+      document.getElementById("expZh").textContent = formatChineseTime(expHour, expMin);
+    }
+
+    function shiftTime(deltaMinutes) {
+      const total = ((expHour % 12) * 60 + expMin + deltaMinutes % 720 + 720) % 720;
+      expHour = normalize12Hour(Math.floor(total / 60) || 12);
+      expMin = total % 60;
+      MiaAudio.playTone("tap");
+      renderExploreClock();
+    }
+
+    function setRandomExplore() {
+      expHour = 1 + Math.floor(Math.random() * 12);
+      expMin = Math.floor(Math.random() * 12) * 5;
+      MiaAudio.playTone("tap");
+      renderExploreClock();
+    }
+
+    function setNowExplore() {
+      const now = new Date();
+      expHour = normalize12Hour(now.getHours() % 12 || 12);
+      expMin = now.getMinutes();
+      MiaAudio.playTone("tap");
+      renderExploreClock();
+    }
+
+    function speakCurrentTime() {
+      MiaAudio.speakText("现在是" + formatChineseTime(expHour, expMin));
+    }
+
+    function randomTimeByLevel(level) {
+      const hour = 1 + Math.floor(Math.random() * 12);
+      let min = 0;
+      if (level === "half") min = Math.random() < 0.5 ? 0 : 30;
+      else if (level === "five") min = Math.floor(Math.random() * 12) * 5;
+      else if (level === "any") min = Math.floor(Math.random() * 60);
+      return { hour, min };
+    }
+
+    function buildDistractors(target, level) {
+      const seen = new Set([`${target.hour}:${target.min}`]);
+      const list = [target];
+      let guard = 0;
+      while (list.length < 4 && guard < 80) {
+        guard++;
+        const cand = randomTimeByLevel(level);
+        const key = `${cand.hour}:${cand.min}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          list.push(cand);
+        }
+      }
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    function nextQuestion() {
+      const level = document.getElementById("quizLevel").value;
+      const mode = document.getElementById("quizMode").value;
+      quizTarget = randomTimeByLevel(level);
+      quizUser = { hour: 12, min: 0 };
+      quizAnswered = false;
+
+      const feedback = document.getElementById("quizFeedback");
+      feedback.className = "feedback-banner";
+      feedback.textContent = "";
+
+      const promptWrap = document.getElementById("quizPromptWrap");
+      const svg = document.getElementById("quizClock");
+      const controls = document.getElementById("quizControls");
+
+      if (mode === "pick") {
+        svg.dataset.interactive = "0";
+        drawClockSvg(svg, quizTarget.hour, quizTarget.min, { showMinLabels: false, interactive: false });
+        promptWrap.innerHTML = `<div class="hint">看看钟面，选出正确的时间</div>`;
+
+        const options = buildDistractors(quizTarget, level);
+        controls.innerHTML = `
+          <div class="option-grid">
+            ${options.map(opt => {
+              const isAns = opt.hour === quizTarget.hour && opt.min === quizTarget.min;
+              return `
+                <button class="option-btn" data-ans="${isAns ? "1" : "0"}" onclick="pickOption(this, ${isAns})">
+                  <span class="opt-dig">${formatDigital(opt.hour, opt.min)}</span>
+                  <span class="opt-zh">${formatChineseTime(opt.hour, opt.min)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          <div class="row" style="margin-top:12px;margin-bottom:0;">
+            <button class="btn btn-soft" style="flex:1;" onclick="nextQuestion()">下一题</button>
+          </div>
+        `;
+      } else {
+        svg.dataset.interactive = "1";
+        drawClockSvg(svg, quizUser.hour, quizUser.min, { showMinLabels: true, interactive: true });
+        const zh = formatChineseTime(quizTarget.hour, quizTarget.min);
+        promptWrap.innerHTML = `
+          <div class="hint">请把指针拨到下面这个时间：</div>
+          <div class="digital-box" style="margin-top:6px;">
+            <span class="dig-hour">${String(quizTarget.hour).padStart(2, "0")}</span>
+            <span class="dig-sep">:</span>
+            <span class="dig-min">${String(quizTarget.min).padStart(2, "0")}</span>
+          </div>
+          <div class="zh-time" style="margin-top:4px;">
+            ${zh}
+            <button class="icon-btn" style="margin-left:6px;vertical-align:middle;" onclick="MiaAudio.speakText('${zh}')">🔊</button>
+          </div>
+        `;
+        controls.innerHTML = `
+          <div class="ctrl-grid" style="margin-bottom:10px;">
+            <button class="ctrl-btn" onclick="shiftQuizUser(60)">+1 小时</button>
+            <button class="ctrl-btn" onclick="shiftQuizUser(5)">+5 分钟</button>
+            <button class="ctrl-btn" onclick="shiftQuizUser(1)">+1 分钟</button>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <button class="btn btn-primary" style="flex:1;" onclick="checkSetClock()">检查答案</button>
+            <button class="btn btn-soft" onclick="nextQuestion()">换一题</button>
+          </div>
+        `;
+      }
+    }
+
+    function shiftQuizUser(deltaMin) {
+      if (quizAnswered) return;
+      const total = ((quizUser.hour % 12) * 60 + quizUser.min + deltaMin + 720) % 720;
+      quizUser.hour = normalize12Hour(Math.floor(total / 60) || 12);
+      quizUser.min = total % 60;
+      MiaAudio.playTone("tap");
+      drawClockSvg(document.getElementById("quizClock"), quizUser.hour, quizUser.min, { showMinLabels: true, interactive: true });
+    }
+
+    function pickOption(btn, isCorrect) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      document.querySelectorAll("#quizControls .option-btn").forEach(el => {
+        if (el.dataset.ans === "1") el.classList.add("correct");
+      });
+      if (!isCorrect) btn.classList.add("wrong");
+
+      const fb = document.getElementById("quizFeedback");
+      const zh = formatChineseTime(quizTarget.hour, quizTarget.min);
+      if (isCorrect) {
+        fb.className = "feedback-banner ok";
+        fb.textContent = `答对啦！是 ${formatDigital(quizTarget.hour, quizTarget.min)}（${zh}）`;
+        MiaAudio.playTone("know");
+      } else {
+        fb.className = "feedback-banner err";
+        fb.textContent = `再看看哦，正确答案是 ${formatDigital(quizTarget.hour, quizTarget.min)}（${zh}）`;
+        MiaAudio.playTone("unknow");
+      }
+      MiaAudio.speakText(zh);
+      recordQuiz(isCorrect);
+    }
+
+    function checkSetClock() {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const isCorrect = quizUser.hour === quizTarget.hour && quizUser.min === quizTarget.min;
+      const fb = document.getElementById("quizFeedback");
+      const zh = formatChineseTime(quizTarget.hour, quizTarget.min);
+      if (isCorrect) {
+        fb.className = "feedback-banner ok";
+        fb.textContent = `太棒了！你拨对了 ${formatDigital(quizTarget.hour, quizTarget.min)}（${zh}）`;
+        MiaAudio.playTone("know");
+      } else {
+        fb.className = "feedback-banner err";
+        fb.textContent = `你拨的是 ${formatDigital(quizUser.hour, quizUser.min)}，正确答案是 ${formatDigital(quizTarget.hour, quizTarget.min)}（${zh}）`;
+        MiaAudio.playTone("unknow");
+        drawClockSvg(document.getElementById("quizClock"), quizTarget.hour, quizTarget.min, { showMinLabels: true, interactive: false });
+      }
+      MiaAudio.speakText(zh);
+      recordQuiz(isCorrect);
+    }
+
+    function switchTab(tab) {
+      MiaAudio.playTone("tap");
+      ["explore", "quiz"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+        document.getElementById("panel-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "explore") renderExploreClock();
+      if (tab === "quiz") nextQuestion();
+    }
+
+    bindClockDrag(
+      document.getElementById("exploreClock"),
+      () => ({ hour: expHour, min: expMin }),
+      (h, m) => { expHour = h; expMin = m; renderExploreClock(); }
+    );
+
+    bindClockDrag(
+      document.getElementById("quizClock"),
+      () => quizUser,
+      (h, m) => {
+        if (quizAnswered) return;
+        quizUser.hour = h;
+        quizUser.min = m;
+        drawClockSvg(document.getElementById("quizClock"), quizUser.hour, quizUser.min, { showMinLabels: true, interactive: true });
+      }
+    );
+
+    MiaAudio.updateSoundButton(document.getElementById("soundBtn"));
+    renderTodayStats();
+    renderExploreClock();
+  </script>
+</body>
+</html>
