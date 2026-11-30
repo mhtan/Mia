@@ -104,6 +104,36 @@
       "char": "十",
       "status": "unknown",
       "note": ""
+    },
+    "鸭": {
+      "char": "鸭",
+      "status": "unknown",
+      "note": ""
+    },
+    "子": {
+      "char": "子",
+      "status": "unknown",
+      "note": ""
+    },
+    "美": {
+      "char": "美",
+      "status": "unknown",
+      "note": ""
+    },
+    "丽": {
+      "char": "丽",
+      "status": "unknown",
+      "note": ""
+    },
+    "飞": {
+      "char": "飞",
+      "status": "unknown",
+      "note": ""
+    },
+    "吃": {
+      "char": "吃",
+      "status": "unknown",
+      "note": ""
     }
   }
 }
