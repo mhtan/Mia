@@ -134,6 +134,311 @@
       "char": "吃",
       "status": "unknown",
       "note": ""
+    },
+    "上": {
+      "char": "上",
+      "status": "unknown",
+      "note": ""
+    },
+    "了": {
+      "char": "了",
+      "status": "unknown",
+      "note": ""
+    },
+    "跳": {
+      "char": "跳",
+      "status": "unknown",
+      "note": ""
+    },
+    "白": {
+      "char": "白",
+      "status": "unknown",
+      "note": ""
+    },
+    "山": {
+      "char": "山",
+      "status": "unknown",
+      "note": ""
+    },
+    "日": {
+      "char": "日",
+      "status": "unknown",
+      "note": ""
+    },
+    "不": {
+      "char": "不",
+      "status": "unknown",
+      "note": ""
+    },
+    "大": {
+      "char": "大",
+      "status": "unknown",
+      "note": ""
+    },
+    "儿": {
+      "char": "儿",
+      "status": "unknown",
+      "note": ""
+    },
+    "心": {
+      "char": "心",
+      "status": "unknown",
+      "note": ""
+    },
+    "木": {
+      "char": "木",
+      "status": "unknown",
+      "note": ""
+    },
+    "爱": {
+      "char": "爱",
+      "status": "unknown",
+      "note": ""
+    },
+    "我": {
+      "char": "我",
+      "status": "unknown",
+      "note": ""
+    },
+    "明": {
+      "char": "明",
+      "status": "unknown",
+      "note": ""
+    },
+    "的": {
+      "char": "的",
+      "status": "unknown",
+      "note": ""
+    },
+    "小": {
+      "char": "小",
+      "status": "unknown",
+      "note": ""
+    },
+    "娃": {
+      "char": "娃",
+      "status": "unknown",
+      "note": ""
+    },
+    "后": {
+      "char": "后",
+      "status": "unknown",
+      "note": ""
+    },
+    "走": {
+      "char": "走",
+      "status": "unknown",
+      "note": ""
+    },
+    "火": {
+      "char": "火",
+      "status": "unknown",
+      "note": ""
+    },
+    "出": {
+      "char": "出",
+      "status": "unknown",
+      "note": ""
+    },
+    "门": {
+      "char": "门",
+      "status": "unknown",
+      "note": ""
+    },
+    "开": {
+      "char": "开",
+      "status": "unknown",
+      "note": ""
+    },
+    "星": {
+      "char": "星",
+      "status": "unknown",
+      "note": ""
+    },
+    "云": {
+      "char": "云",
+      "status": "unknown",
+      "note": ""
+    },
+    "阳": {
+      "char": "阳",
+      "status": "unknown",
+      "note": ""
+    },
+    "光": {
+      "char": "光",
+      "status": "unknown",
+      "note": ""
+    },
+    "老": {
+      "char": "老",
+      "status": "unknown",
+      "note": ""
+    },
+    "狗": {
+      "char": "狗",
+      "status": "unknown",
+      "note": ""
+    },
+    "家": {
+      "char": "家",
+      "status": "unknown",
+      "note": ""
+    },
+    "乐": {
+      "char": "乐",
+      "status": "unknown",
+      "note": ""
+    },
+    "来": {
+      "char": "来",
+      "status": "unknown",
+      "note": ""
+    },
+    "几": {
+      "char": "几",
+      "status": "unknown",
+      "note": ""
+    },
+    "天": {
+      "char": "天",
+      "status": "unknown",
+      "note": ""
+    },
+    "高": {
+      "char": "高",
+      "status": "unknown",
+      "note": ""
+    },
+    "只": {
+      "char": "只",
+      "status": "unknown",
+      "note": ""
+    },
+    "树": {
+      "char": "树",
+      "status": "unknown",
+      "note": ""
+    },
+    "人": {
+      "char": "人",
+      "status": "unknown",
+      "note": ""
+    },
+    "少": {
+      "char": "少",
+      "status": "unknown",
+      "note": ""
+    },
+    "耳": {
+      "char": "耳",
+      "status": "unknown",
+      "note": ""
+    },
+    "风": {
+      "char": "风",
+      "status": "unknown",
+      "note": ""
+    },
+    "问": {
+      "char": "问",
+      "status": "unknown",
+      "note": ""
+    },
+    "两": {
+      "char": "两",
+      "status": "unknown",
+      "note": ""
+    },
+    "笑": {
+      "char": "笑",
+      "status": "unknown",
+      "note": ""
+    },
+    "兔": {
+      "char": "兔",
+      "status": "unknown",
+      "note": ""
+    },
+    "月": {
+      "char": "月",
+      "status": "unknown",
+      "note": ""
+    },
+    "口": {
+      "char": "口",
+      "status": "unknown",
+      "note": ""
+    },
+    "手": {
+      "char": "手",
+      "status": "unknown",
+      "note": ""
+    },
+    "多": {
+      "char": "多",
+      "status": "unknown",
+      "note": ""
+    },
+    "羊": {
+      "char": "羊",
+      "status": "unknown",
+      "note": ""
+    },
+    "头": {
+      "char": "头",
+      "status": "unknown",
+      "note": ""
+    },
+    "母": {
+      "char": "母",
+      "status": "unknown",
+      "note": ""
+    },
+    "音": {
+      "char": "音",
+      "status": "unknown",
+      "note": ""
+    },
+    "朋": {
+      "char": "朋",
+      "status": "unknown",
+      "note": ""
+    },
+    "牙": {
+      "char": "牙",
+      "status": "unknown",
+      "note": ""
+    },
+    "弟": {
+      "char": "弟",
+      "status": "unknown",
+      "note": ""
+    },
+    "雨": {
+      "char": "雨",
+      "status": "unknown",
+      "note": ""
+    },
+    "亲": {
+      "char": "亲",
+      "status": "unknown",
+      "note": ""
+    },
+    "水": {
+      "char": "水",
+      "status": "unknown",
+      "note": ""
+    },
+    "狼": {
+      "char": "狼",
+      "status": "unknown",
+      "note": ""
+    },
+    "苗": {
+      "char": "苗",
+      "status": "unknown",
+      "note": ""
     }
   }
 }
