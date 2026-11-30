@@ -99,7 +99,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
     .stat-box {
       border-radius: 14px;
@@ -111,15 +111,23 @@
     .stat-blue { background: var(--blue-bg); color: var(--blue); }
     .stat-green { background: var(--green-bg); color: var(--green); }
     .stat-num { font-size: 22px; display: block; margin-top: 2px; }
+    .today-bar {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
     .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
-    input, select {
+    input, select, textarea {
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px 12px;
       font-size: 15px;
       background: #fff;
+      font-family: inherit;
     }
     input.grow { flex: 1; min-width: 140px; }
+    textarea { width: 100%; resize: vertical; min-height: 70px; }
     .btn {
       border: none;
       border-radius: 12px;
@@ -129,8 +137,8 @@
       cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-know { background: var(--green); color: #fff; flex: 1; padding: 16px; font-size: 18px; }
-    .btn-unknow { background: var(--red); color: #fff; flex: 1; padding: 16px; font-size: 18px; }
+    .btn-know { background: var(--green); color: #fff; flex: 1; padding: 15px; font-size: 17px; }
+    .btn-unknow { background: var(--red); color: #fff; flex: 1; padding: 15px; font-size: 17px; }
     .btn-soft { background: #f3f4f6; color: var(--text); }
     .word-grid {
       display: grid;
@@ -162,7 +170,7 @@
     .s-unknown { background: var(--red-bg); color: var(--red); }
     .s-unsure { background: var(--blue-bg); color: var(--blue); }
     .s-known { background: var(--green-bg); color: var(--green); }
-    .review-card { text-align: center; padding: 28px 16px; }
+    .review-card { text-align: center; padding: 26px 16px; }
     .big-char {
       font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
       font-size: 96px;
@@ -170,13 +178,33 @@
       margin: 8px 0;
       cursor: pointer;
     }
-    .sentence-chars {
+    .char-chip {
+      display: inline-block;
+      margin: 4px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 26px;
       font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
-      font-size: 34px;
-      text-align: center;
-      padding: 22px 8px;
-      letter-spacing: 3px;
-      line-height: 1.5;
+      cursor: pointer;
+      background: #fff;
+      transition: transform 0.08s ease;
+    }
+    .char-chip:active { transform: scale(0.96); }
+    .char-chip.s-known {
+      background: var(--green-bg);
+      border-color: #86efac;
+      color: var(--green);
+    }
+    .char-chip.s-unsure {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .char-chip.s-unknown {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
     }
     .empty { text-align: center; color: var(--muted); padding: 28px 12px; }
     .hint { font-size: 13px; color: var(--muted); }
@@ -224,6 +252,7 @@
       <div class="stat-box stat-blue">不熟悉<span class="stat-num" id="cnt-unsure">0</span></div>
       <div class="stat-box stat-red">不认识<span class="stat-num" id="cnt-unknown">0</span></div>
     </div>
+    <div class="today-bar" id="todayStats">今日练习：已复习 0 字 · 新掌握 0 字</div>
 
     <!-- 字库 -->
     <section id="panel-bank" class="panel active">
@@ -233,7 +262,16 @@
           <input id="noteInput" style="width:120px" placeholder="组词(可选)" />
           <button class="btn btn-primary" onclick="addChars()">加入</button>
         </div>
-        <div class="hint">点字卡可在“认识 / 不熟悉 / 不认识”之间循环切换。</div>
+        <div class="row" style="justify-content:space-between;margin-bottom:0;">
+          <span class="hint">点字卡可在“认识 / 不熟悉 / 不认识”间切换。</span>
+          <button class="icon-btn" onclick="togglePassageBox()">粘贴绘本段落提取生字</button>
+        </div>
+        <div id="passageBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+          <textarea id="passageInput" placeholder="粘贴绘本故事或课文段落，自动过滤标点、重复字和已“认识”的字，只录入新生字..."></textarea>
+          <div class="row" style="justify-content:flex-end;margin-top:8px;margin-bottom:0;">
+            <button class="btn btn-primary" onclick="importFromPassage()">提取并加入生字</button>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -261,11 +299,11 @@
         <div class="row" style="justify-content:space-between;margin-bottom:4px;">
           <label class="hint">
             <input type="checkbox" id="includeUnknownInSentence" checked onchange="generateAutoSentence()" />
-            字不够时允许混入“不认识”的字一起造句
+            熟字带“不熟悉/不认识”的字造句
           </label>
           <button class="icon-btn" onclick="generateAutoSentence()">换一句</button>
         </div>
-        <div class="hint">根据虎虎字库自动组合短句；点“认识”全句归入认识，点“不认识”全句归入不认识。</div>
+        <div class="hint">句中字块默认算“认识”；点一下变“不熟悉”，再点变“不认识”，最后点“确认并换下一句”。</div>
       </div>
       <div class="card" id="sentenceBox"></div>
     </section>
@@ -274,10 +312,10 @@
   <script>
     const STORAGE_KEY = "mia_hanzi_app_v1";
     const GH_CFG_KEY = "mia_hanzi_gh_cfg_v1";
+    const DAILY_KEY = "mia_hanzi_daily_v1";
     const STATUS_ORDER = ["known", "unsure", "unknown"];
     const STATUS_LABEL = { known: "认识", unsure: "不熟悉", unknown: "不认识" };
 
-    // 常见儿童词组与句式积木（仅从用户字库里已有的字筛选组合，不引入字库外的字）
     const NOUN_CANDIDATES = [
       "爸爸", "妈妈", "爷爷", "奶奶", "哥哥", "姐姐", "弟弟", "妹妹",
       "宝宝", "小孩", "朋友", "老师", "同学", "我", "你", "他", "她",
@@ -297,14 +335,48 @@
 
     let state = loadLocalState();
     let ghCfg = loadGhConfig();
+    let daily = loadDailyStats();
     let ghFileSha = null;
     let pushTimer = null;
     let soundOn = true;
     let audioCtx = null;
     let reviewQueue = [];
     let currentReviewChar = null;
+    let currentSentenceText = "";
     let activeSentenceChars = [];
+    let sentenceCharMarks = {};
     let lastGeneratedSentence = "";
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadDailyStats() {
+      const today = getTodayStr();
+      try {
+        const raw = localStorage.getItem(DAILY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.date === today) return parsed;
+        }
+      } catch (e) {}
+      return { date: today, reviewed: 0, mastered: 0 };
+    }
+
+    function recordProgress(reviewedDelta, masteredDelta) {
+      const today = getTodayStr();
+      if (daily.date !== today) daily = { date: today, reviewed: 0, mastered: 0 };
+      daily.reviewed += reviewedDelta;
+      daily.mastered += masteredDelta;
+      localStorage.setItem(DAILY_KEY, JSON.stringify(daily));
+      renderTodayStats();
+    }
+
+    function renderTodayStats() {
+      const el = document.getElementById("todayStats");
+      if (el) el.textContent = `今日练习：已复习 ${daily.reviewed} 字 · 新掌握 ${daily.mastered} 字`;
+    }
 
     function normalizeStatus(w) {
       if (w && STATUS_LABEL[w.status]) return w.status;
@@ -362,6 +434,11 @@
         document.getElementById("ghPath").value = ghCfg.path || "data.json";
         document.getElementById("ghToken").value = ghCfg.token || "";
       }
+    }
+
+    function togglePassageBox() {
+      const box = document.getElementById("passageBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
     }
 
     async function saveGhConfig() {
@@ -435,7 +512,7 @@
       }
     }
 
-    async function pushToGitHub() {
+    async function pushToGitHub(isRetry = false) {
       if (!hasGhConfig()) return;
       const url = `https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${ghCfg.path}`;
       try {
@@ -466,6 +543,12 @@
           },
           body: JSON.stringify(payload)
         });
+
+        if (putRes.status === 409 && !isRetry) {
+          ghFileSha = null;
+          return pushToGitHub(true);
+        }
+
         if (putRes.ok) {
           const putData = await putRes.json();
           if (putData.content && putData.content.sha) ghFileSha = putData.content.sha;
@@ -489,6 +572,17 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateStats();
       scheduleGitHubPush();
+    }
+
+    function speakText(text) {
+      if (!text || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "zh-CN";
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
     }
 
     function playTone(type) {
@@ -553,6 +647,7 @@
       document.getElementById("cnt-known").textContent = cKnown;
       document.getElementById("cnt-unsure").textContent = cUnsure;
       document.getElementById("cnt-unknown").textContent = cUnknown;
+      renderTodayStats();
     }
 
     function addChars() {
@@ -574,12 +669,32 @@
       renderBank();
     }
 
+    function importFromPassage() {
+      const raw = document.getElementById("passageInput").value.trim();
+      const chars = [...new Set([...raw].filter(ch => /[\u4e00-\u9fa5]/.test(ch)))];
+      if (!chars.length) return;
+      let addedCount = 0;
+      chars.forEach(ch => {
+        if (!state.words[ch]) {
+          state.words[ch] = { char: ch, status: "unknown", note: "" };
+          addedCount++;
+        }
+      });
+      document.getElementById("passageInput").value = "";
+      document.getElementById("passageBox").style.display = "none";
+      playTone("know");
+      saveState();
+      renderBank();
+      alert(`已提取 ${chars.length} 个不重复汉字，其中新加入 ${addedCount} 个生字（已自动跳过字库里原本就有的字）。`);
+    }
+
     function cycleWord(ch) {
       const w = state.words[ch];
       if (!w) return;
       const cur = normalizeStatus(w);
       const next = STATUS_ORDER[(STATUS_ORDER.indexOf(cur) + 1) % STATUS_ORDER.length];
       w.status = next;
+      if (cur !== "known" && next === "known") recordProgress(0, 1);
       playTone("tap");
       saveState();
       renderBank();
@@ -587,6 +702,7 @@
 
     function deleteWord(e, ch) {
       e.stopPropagation();
+      if (!confirm(`确定要从字库里删除“${ch}”吗？`)) return;
       delete state.words[ch];
       playTone("tap");
       saveState();
@@ -615,53 +731,6 @@
       }).join("");
     }
 
-    function startReviewRound() {
-      const all = Object.values(state.words);
-      if (!all.length) {
-        document.getElementById("reviewBox").innerHTML = '<div class="empty">字库为空，先去“字库”添加汉字吧。</div>';
-        return;
-      }
-      const rank = { unknown: 0, unsure: 1, known: 2 };
-      reviewQueue = [...all]
-        .sort((a, b) => rank[normalizeStatus(a)] - rank[normalizeStatus(b)] || Math.random() - 0.5)
-        .map(w => w.char);
-      nextReviewCard();
-    }
-
-    function nextReviewCard() {
-      if (!reviewQueue.length) {
-        startReviewRound();
-        return;
-      }
-      currentReviewChar = reviewQueue.shift();
-      const w = state.words[currentReviewChar];
-      const s = normalizeStatus(w);
-      document.getElementById("reviewBox").innerHTML = `
-        <div class="hint">当前状态：<span class="badge s-${s}">${STATUS_LABEL[s]}</span></div>
-        <div class="big-char" onclick="playTone('tap')">${w.char}</div>
-        ${w.note ? `<div class="hint" style="margin-bottom:16px">组词提示：${w.note}</div>` : '<div style="height:16px"></div>'}
-        <div class="row">
-          <button class="btn btn-unknow" onclick="answerWord(false)">不认识</button>
-          <button class="btn btn-know" onclick="answerWord(true)">认识</button>
-        </div>
-      `;
-    }
-
-    function answerWord(known) {
-      const w = state.words[currentReviewChar];
-      if (!w) return;
-      if (known) {
-        playTone("know");
-        w.status = "known";
-      } else {
-        playTone("unknow");
-        w.status = "unknown";
-        reviewQueue.splice(Math.min(2, reviewQueue.length), 0, w.char);
-      }
-      saveState();
-      nextReviewCard();
-    }
-
     function pickRandom(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
     }
@@ -675,27 +744,111 @@
       return copy;
     }
 
+    function startReviewRound() {
+      const all = Object.values(state.words);
+      if (!all.length) {
+        document.getElementById("reviewBox").innerHTML = '<div class="empty">字库为空，先去“字库”添加汉字吧。</div>';
+        return;
+      }
+      const unknowns = shuffle(all.filter(w => normalizeStatus(w) === "unknown"));
+      const unsures = shuffle(all.filter(w => normalizeStatus(w) === "unsure"));
+      const knowns = shuffle(all.filter(w => normalizeStatus(w) === "known"));
+
+      const priorityPool = [...unknowns, ...unsures];
+      const queue = [];
+      let knownIdx = 0;
+
+      priorityPool.forEach((w, i) => {
+        queue.push(w.char);
+        if ((i + 1) % 3 === 0 && knownIdx < knowns.length) {
+          queue.push(knowns[knownIdx++].char);
+        }
+      });
+      while (knownIdx < knowns.length) {
+        queue.push(knowns[knownIdx++].char);
+      }
+
+      reviewQueue = queue;
+      nextReviewCard();
+    }
+
+    function nextReviewCard() {
+      if (!reviewQueue.length) {
+        startReviewRound();
+        return;
+      }
+      currentReviewChar = reviewQueue.shift();
+      const w = state.words[currentReviewChar];
+      const s = normalizeStatus(w);
+      document.getElementById("reviewBox").innerHTML = `
+        <div class="row" style="justify-content:center;margin-bottom:4px;">
+          <span class="hint">当前状态：<span class="badge s-${s}">${STATUS_LABEL[s]}</span></span>
+          <button class="icon-btn" onclick="speakText('${w.char}')">🔊 读一遍</button>
+        </div>
+        <div class="big-char" onclick="speakText('${w.char}')">${w.char}</div>
+        ${w.note ? `<div class="hint" style="margin-bottom:16px">组词提示：${w.note}</div>` : '<div style="height:16px"></div>'}
+        <div class="row">
+          <button class="btn btn-unknow" onclick="answerWord('unknown')">不认识</button>
+          <button class="btn btn-soft" style="flex:1;padding:15px;font-size:17px;background:var(--blue-bg);color:var(--blue);" onclick="answerWord('unsure')">不熟悉</button>
+          <button class="btn btn-know" onclick="answerWord('known')">认识</button>
+        </div>
+      `;
+    }
+
+    function answerWord(nextStatus) {
+      const w = state.words[currentReviewChar];
+      if (!w) return;
+      const prevStatus = normalizeStatus(w);
+      w.status = nextStatus;
+
+      if (nextStatus === "known") {
+        playTone("know");
+        recordProgress(1, prevStatus !== "known" ? 1 : 0);
+      } else if (nextStatus === "unsure") {
+        playTone("tap");
+        recordProgress(1, 0);
+        reviewQueue.splice(Math.min(3, reviewQueue.length), 0, w.char);
+      } else {
+        playTone("unknow");
+        recordProgress(1, 0);
+        reviewQueue.splice(Math.min(2, reviewQueue.length), 0, w.char);
+      }
+      saveState();
+      nextReviewCard();
+    }
+
     function generateAutoSentence() {
       const sBox = document.getElementById("sentenceBox");
-      const includeUnknown = document.getElementById("includeUnknownInSentence").checked;
+      const includeTarget = document.getElementById("includeUnknownInSentence").checked;
       const allWords = Object.values(state.words);
       if (!allWords.length) {
         activeSentenceChars = [];
+        currentSentenceText = "";
+        sentenceCharMarks = {};
         sBox.innerHTML = '<div class="empty">字库还没有字，先去“字库”添加几个汉字吧。</div>';
         return;
       }
 
+      const knownSet = new Set();
+      const targetSet = new Set();
       const poolSet = new Set();
+
       allWords.forEach(w => {
         const st = normalizeStatus(w);
-        if (st === "known" || st === "unsure" || (includeUnknown && st === "unknown")) {
+        if (st === "known") {
+          knownSet.add(w.char);
+          poolSet.add(w.char);
+        } else if (includeTarget) {
+          targetSet.add(w.char);
           poolSet.add(w.char);
         }
       });
 
       if (poolSet.size === 0) {
         activeSentenceChars = [];
-        sBox.innerHTML = '<div class="empty">当前没有可用的“认识/不熟悉”汉字，可勾选上方“允许混入不认识的字”一起造句。</div>';
+        currentSentenceText = "";
+        sentenceCharMarks = {};
+        sBox.innerHTML = '<div class="empty">当前没有已“认识”的字，请勾选上方选项用生字一起造句。</div>';
         return;
       }
 
@@ -707,65 +860,114 @@
         .map(w => (w.note || "").replace(/[^\u4e00-\u9fa5]/g, ""))
         .filter(n => n.length >= 2 && canBuild(n));
 
-      const candidates = new Set();
+      const rawCandidates = new Set();
 
-      // 1. 主语 + 谓语短语（如：小鸟在天上飞 / 爸爸爱我）
       nouns.forEach(n => {
         vps.forEach(vp => {
-          if (!vp.includes(n)) candidates.add(n + vp);
+          if (!vp.includes(n)) rawCandidates.add(n + vp);
         });
       });
 
-      // 2. 名词 + 连接词 + 名词（如：爸爸和妈妈 / 小猫爱小鱼）
       nouns.forEach(n1 => {
         linkers.forEach(lk => {
           nouns.forEach(n2 => {
-            if (n1 !== n2) candidates.add(n1 + lk + n2);
+            if (n1 !== n2) rawCandidates.add(n1 + lk + n2);
           });
         });
       });
 
-      // 3. 结合用户填写的“组词提示”进行拼接
       const chunks = [...new Set([...nouns, ...notes, ...vps])];
       if (chunks.length >= 2) {
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 14; i++) {
           const picked = shuffle(chunks).slice(0, Math.min(3, chunks.length)).join("");
-          if (picked.length >= 3 && picked.length <= 9) candidates.add(picked);
+          if (picked.length >= 3 && picked.length <= 9) rawCandidates.add(picked);
         }
       }
 
-      // 4. 若字库字数较少尚无法凑出预设词组，从可用字里随机抽取 3～5 个字组成练习短串
       const poolArr = [...poolSet];
-      if (candidates.size === 0) {
-        for (let i = 0; i < 8; i++) {
+      if (rawCandidates.size === 0) {
+        for (let i = 0; i < 10; i++) {
           const len = Math.min(poolArr.length, 3 + Math.floor(Math.random() * 3));
-          candidates.add(shuffle(poolArr).slice(0, len).join(""));
+          rawCandidates.add(shuffle(poolArr).slice(0, len).join(""));
         }
       }
 
-      const list = [...candidates].filter(s => s !== lastGeneratedSentence);
-      const chosen = list.length ? pickRandom(list) : [...candidates][0];
+      const allList = [...rawCandidates].filter(s => s !== lastGeneratedSentence);
+      const scored = (allList.length ? allList : [...rawCandidates]).map(s => {
+        const uniqueChars = [...new Set([...s])];
+        const targetCount = uniqueChars.filter(ch => targetSet.has(ch)).length;
+        const knownCount = uniqueChars.filter(ch => knownSet.has(ch)).length;
+        let score = 0;
+        if (includeTarget && targetSet.size > 0) {
+          if (targetCount >= 1 && targetCount <= 2) score += 20;
+          else if (targetCount > 2) score += 8;
+        }
+        score += knownCount * 2;
+        return { s, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score || Math.random() - 0.5);
+      const topPool = scored.slice(0, Math.min(4, scored.length)).map(x => x.s);
+      const chosen = pickRandom(topPool);
+
       lastGeneratedSentence = chosen;
+      currentSentenceText = chosen;
       activeSentenceChars = [...new Set([...chosen])];
 
+      sentenceCharMarks = {};
+      activeSentenceChars.forEach(ch => {
+        sentenceCharMarks[ch] = "known";
+      });
+
+      renderSentenceCard();
+    }
+
+    function renderSentenceCard() {
+      const sBox = document.getElementById("sentenceBox");
+      if (!currentSentenceText) return;
+
+      const chipsHtml = [...currentSentenceText].map((ch, idx) => {
+        const st = sentenceCharMarks[ch] || "known";
+        return `<span class="char-chip s-${st}" id="smark-${idx}" onclick="cycleSentenceChar('${ch}')">${ch}<div style="font-size:10px;line-height:1.1;margin-top:2px;">${STATUS_LABEL[st]}</div></span>`;
+      }).join("");
+
       sBox.innerHTML = `
-        <div class="hint">自动组合短句（共 ${chosen.length} 字）</div>
-        <div class="sentence-chars">${chosen}</div>
-        <div class="row">
-          <button class="btn btn-unknow" onclick="markWholeSentence('unknown')">不认识</button>
-          <button class="btn btn-know" onclick="markWholeSentence('known')">认识</button>
+        <div class="row" style="justify-content:space-between;margin-bottom:0;">
+          <span class="hint">默认“认识” · 点字切换状态</span>
+          <button class="icon-btn" onclick="speakText('${currentSentenceText}')">🔊 读一遍</button>
+        </div>
+        <div style="margin:16px 0;text-align:center;">${chipsHtml}</div>
+        <div class="row" style="margin-bottom:0;">
+          <button class="btn btn-primary" style="flex:1;padding:14px;" onclick="submitSentenceMarks()">确认并换下一句</button>
         </div>
       `;
     }
 
-    function markWholeSentence(targetStatus) {
+    function cycleSentenceChar(ch) {
+      playTone("tap");
+      const cur = sentenceCharMarks[ch] || "known";
+      const next = STATUS_ORDER[(STATUS_ORDER.indexOf(cur) + 1) % STATUS_ORDER.length];
+      sentenceCharMarks[ch] = next;
+      renderSentenceCard();
+    }
+
+    function submitSentenceMarks() {
       if (!activeSentenceChars.length) return;
-      playTone(targetStatus === "known" ? "know" : "unknow");
+      let hasHard = false;
+      let newlyMastered = 0;
+
       activeSentenceChars.forEach(ch => {
-        if (state.words[ch]) {
-          state.words[ch].status = targetStatus;
-        }
+        const target = sentenceCharMarks[ch] || "known";
+        if (target === "unknown") hasHard = true;
+        const w = state.words[ch];
+        if (!w) return;
+        const prev = normalizeStatus(w);
+        w.status = target;
+        if (target === "known" && prev !== "known") newlyMastered++;
       });
+
+      playTone(hasHard ? "unknow" : "know");
+      recordProgress(activeSentenceChars.length, newlyMastered);
       saveState();
       renderBank();
       generateAutoSentence();
