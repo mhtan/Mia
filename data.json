@@ -1,1 +1,24 @@
-{ "words": {} }
+{
+  "words": {
+    "妈": {
+      "char": "妈",
+      "status": "unknown",
+      "note": ""
+    },
+    "姐": {
+      "char": "姐",
+      "status": "unknown",
+      "note": ""
+    },
+    "好": {
+      "char": "好",
+      "status": "unknown",
+      "note": ""
+    },
+    "女": {
+      "char": "女",
+      "status": "unknown",
+      "note": ""
+    }
+  }
+}
