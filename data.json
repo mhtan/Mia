@@ -19,6 +19,21 @@
       "char": "女",
       "status": "unknown",
       "note": ""
+    },
+    "车": {
+      "char": "车",
+      "status": "unknown",
+      "note": ""
+    },
+    "回": {
+      "char": "回",
+      "status": "unknown",
+      "note": ""
+    },
+    "马": {
+      "char": "马",
+      "status": "unknown",
+      "note": ""
     }
   }
 }
