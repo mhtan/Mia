@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小小识字本</title>
+  <title>虎虎单词库</title>
   <style>
     :root {
       --bg: #fdfaf5;
@@ -131,6 +131,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-know { background: var(--green); color: #fff; flex: 1; padding: 16px; font-size: 18px; }
     .btn-unknow { background: var(--red); color: #fff; flex: 1; padding: 16px; font-size: 18px; }
+    .btn-soft { background: #f3f4f6; color: var(--text); }
     .word-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
@@ -173,8 +174,8 @@
       font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
       font-size: 34px;
       text-align: center;
-      padding: 18px 8px;
-      letter-spacing: 4px;
+      padding: 22px 8px;
+      letter-spacing: 3px;
       line-height: 1.5;
     }
     .empty { text-align: center; color: var(--muted); padding: 28px 12px; }
@@ -183,7 +184,7 @@
 </head>
 <body>
   <header>
-    <div class="brand">小小识字本</div>
+    <div class="brand">虎虎单词库</div>
     <div class="row" style="margin:0;">
       <button class="icon-btn" onclick="toggleSyncPanel()">云端同步</button>
       <button class="icon-btn" id="soundBtn" onclick="toggleSound()">音效：开</button>
@@ -214,7 +215,7 @@
   <nav>
     <button id="tab-bank" class="active" onclick="switchTab('bank')">字库</button>
     <button id="tab-review" onclick="switchTab('review')">复习</button>
-    <button id="tab-sentence" onclick="switchTab('sentence')">句子判定</button>
+    <button id="tab-sentence" onclick="switchTab('sentence')">自动造句</button>
   </nav>
 
   <main>
@@ -232,7 +233,7 @@
           <input id="noteInput" style="width:120px" placeholder="组词(可选)" />
           <button class="btn btn-primary" onclick="addChars()">加入</button>
         </div>
-        <div class="hint">字库默认空白；点字卡可在“认识 / 不熟悉 / 不认识”之间切换。</div>
+        <div class="hint">点字卡可在“认识 / 不熟悉 / 不认识”之间循环切换。</div>
       </div>
 
       <div class="card">
@@ -254,18 +255,19 @@
       <div class="card review-card" id="reviewBox"></div>
     </section>
 
-    <!-- 句子判定（无预设句子库，输入任意一句话） -->
+    <!-- 自动造句 -->
     <section id="panel-sentence" class="panel">
       <div class="card">
-        <div class="row">
-          <input id="sentenceInput" class="grow" placeholder="输入或粘贴一句话，如：小鸟在天上飞" />
-          <button class="btn btn-primary" onclick="loadSentence()">生成句子</button>
+        <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+          <label class="hint">
+            <input type="checkbox" id="includeUnknownInSentence" checked onchange="generateAutoSentence()" />
+            字不够时允许混入“不认识”的字一起造句
+          </label>
+          <button class="icon-btn" onclick="generateAutoSentence()">换一句</button>
         </div>
-        <div class="hint">点“认识”会把句中所有字标为“认识”；点“不认识”会把句中所有字标回“不认识”。</div>
+        <div class="hint">根据虎虎字库自动组合短句；点“认识”全句归入认识，点“不认识”全句归入不认识。</div>
       </div>
-      <div class="card" id="sentenceBox">
-        <div class="empty">在上方输入一句话后点“生成句子”。</div>
-      </div>
+      <div class="card" id="sentenceBox"></div>
     </section>
   </main>
 
@@ -274,6 +276,24 @@
     const GH_CFG_KEY = "mia_hanzi_gh_cfg_v1";
     const STATUS_ORDER = ["known", "unsure", "unknown"];
     const STATUS_LABEL = { known: "认识", unsure: "不熟悉", unknown: "不认识" };
+
+    // 常见儿童词组与句式积木（仅从用户字库里已有的字筛选组合，不引入字库外的字）
+    const NOUN_CANDIDATES = [
+      "爸爸", "妈妈", "爷爷", "奶奶", "哥哥", "姐姐", "弟弟", "妹妹",
+      "宝宝", "小孩", "朋友", "老师", "同学", "我", "你", "他", "她",
+      "小鸟", "小鱼", "小猫", "小狗", "小兔", "小马", "小牛", "小羊",
+      "太阳", "月亮", "星星", "白云", "蓝天", "天上", "地上", "水里",
+      "红花", "绿叶", "大树", "小草", "高山", "小河", "大海", "小船",
+      "苹果", "西瓜", "香蕉", "米饭", "牛奶", "面包", "书包", "学校",
+      "公园", "家里", "院子", "汽车", "飞机", "火车", "眼睛", "小手"
+    ];
+    const VERB_PHRASE_CANDIDATES = [
+      "爱我", "爱你", "爱妈妈", "爱爸爸", "爱学习", "爱吃鱼", "爱吃苹果",
+      "在飞", "在天上飞", "在水里游", "在跑", "在笑", "在看书", "在画画",
+      "出来了", "长大了", "开花了", "真好", "真香", "真美", "真大", "真多",
+      "去上学", "去公园", "回家了", "一起玩", "拍拍手", "点点头"
+    ];
+    const LINKER_CANDIDATES = ["和", "在", "去", "有", "看", "吃", "爱", "是"];
 
     let state = loadLocalState();
     let ghCfg = loadGhConfig();
@@ -284,6 +304,7 @@
     let reviewQueue = [];
     let currentReviewChar = null;
     let activeSentenceChars = [];
+    let lastGeneratedSentence = "";
 
     function normalizeStatus(w) {
       if (w && STATUS_LABEL[w.status]) return w.status;
@@ -431,7 +452,7 @@
           }
         }
         const payload = {
-          message: "sync mia hanzi data",
+          message: "sync huhu hanzi data",
           content: toBase64Utf8(JSON.stringify(state, null, 2))
         };
         if (ghFileSha) payload.sha = ghFileSha;
@@ -518,6 +539,7 @@
       });
       if (tab === "bank") renderBank();
       if (tab === "review") startReviewRound();
+      if (tab === "sentence") generateAutoSentence();
     }
 
     function updateStats() {
@@ -640,17 +662,95 @@
       nextReviewCard();
     }
 
-    function loadSentence() {
-      const raw = document.getElementById("sentenceInput").value.trim();
-      const chars = [...raw].filter(ch => /[\u4e00-\u9fa5]/.test(ch));
-      if (!chars.length) {
-        document.getElementById("sentenceBox").innerHTML = '<div class="empty">请输入包含汉字的句子。</div>';
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateAutoSentence() {
+      const sBox = document.getElementById("sentenceBox");
+      const includeUnknown = document.getElementById("includeUnknownInSentence").checked;
+      const allWords = Object.values(state.words);
+      if (!allWords.length) {
+        activeSentenceChars = [];
+        sBox.innerHTML = '<div class="empty">字库还没有字，先去“字库”添加几个汉字吧。</div>';
         return;
       }
-      activeSentenceChars = [...new Set(chars)];
-      playTone("tap");
-      document.getElementById("sentenceBox").innerHTML = `
-        <div class="sentence-chars">${chars.join("")}</div>
+
+      const poolSet = new Set();
+      allWords.forEach(w => {
+        const st = normalizeStatus(w);
+        if (st === "known" || st === "unsure" || (includeUnknown && st === "unknown")) {
+          poolSet.add(w.char);
+        }
+      });
+
+      if (poolSet.size === 0) {
+        activeSentenceChars = [];
+        sBox.innerHTML = '<div class="empty">当前没有可用的“认识/不熟悉”汉字，可勾选上方“允许混入不认识的字”一起造句。</div>';
+        return;
+      }
+
+      const canBuild = str => [...str].every(ch => poolSet.has(ch));
+      const nouns = NOUN_CANDIDATES.filter(canBuild);
+      const vps = VERB_PHRASE_CANDIDATES.filter(canBuild);
+      const linkers = LINKER_CANDIDATES.filter(canBuild);
+      const notes = allWords
+        .map(w => (w.note || "").replace(/[^\u4e00-\u9fa5]/g, ""))
+        .filter(n => n.length >= 2 && canBuild(n));
+
+      const candidates = new Set();
+
+      // 1. 主语 + 谓语短语（如：小鸟在天上飞 / 爸爸爱我）
+      nouns.forEach(n => {
+        vps.forEach(vp => {
+          if (!vp.includes(n)) candidates.add(n + vp);
+        });
+      });
+
+      // 2. 名词 + 连接词 + 名词（如：爸爸和妈妈 / 小猫爱小鱼）
+      nouns.forEach(n1 => {
+        linkers.forEach(lk => {
+          nouns.forEach(n2 => {
+            if (n1 !== n2) candidates.add(n1 + lk + n2);
+          });
+        });
+      });
+
+      // 3. 结合用户填写的“组词提示”进行拼接
+      const chunks = [...new Set([...nouns, ...notes, ...vps])];
+      if (chunks.length >= 2) {
+        for (let i = 0; i < 12; i++) {
+          const picked = shuffle(chunks).slice(0, Math.min(3, chunks.length)).join("");
+          if (picked.length >= 3 && picked.length <= 9) candidates.add(picked);
+        }
+      }
+
+      // 4. 若字库字数较少尚无法凑出预设词组，从可用字里随机抽取 3～5 个字组成练习短串
+      const poolArr = [...poolSet];
+      if (candidates.size === 0) {
+        for (let i = 0; i < 8; i++) {
+          const len = Math.min(poolArr.length, 3 + Math.floor(Math.random() * 3));
+          candidates.add(shuffle(poolArr).slice(0, len).join(""));
+        }
+      }
+
+      const list = [...candidates].filter(s => s !== lastGeneratedSentence);
+      const chosen = list.length ? pickRandom(list) : [...candidates][0];
+      lastGeneratedSentence = chosen;
+      activeSentenceChars = [...new Set([...chosen])];
+
+      sBox.innerHTML = `
+        <div class="hint">自动组合短句（共 ${chosen.length} 字）</div>
+        <div class="sentence-chars">${chosen}</div>
         <div class="row">
           <button class="btn btn-unknow" onclick="markWholeSentence('unknown')">不认识</button>
           <button class="btn btn-know" onclick="markWholeSentence('known')">认识</button>
@@ -662,21 +762,20 @@
       if (!activeSentenceChars.length) return;
       playTone(targetStatus === "known" ? "know" : "unknow");
       activeSentenceChars.forEach(ch => {
-        if (!state.words[ch]) {
-          state.words[ch] = { char: ch, status: targetStatus, note: "" };
-        } else {
+        if (state.words[ch]) {
           state.words[ch].status = targetStatus;
         }
       });
       saveState();
       renderBank();
+      generateAutoSentence();
     }
 
     function exportData() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "mia-hanzi-backup.json";
+      a.download = "huhu-hanzi-backup.json";
       a.click();
     }
 
