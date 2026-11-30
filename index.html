@@ -6,19 +6,62 @@
   <title>虎虎学习小站</title>
   <link rel="stylesheet" href="./shared/theme.css" />
   <style>
-    .hero {
-      padding: 8px 4px 16px;
-      text-align: center;
+    .cover-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffffff 65%);
+      border: 1px solid #fed7aa;
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.06);
     }
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 26px;
+    .cover-photo {
+      width: 176px;
+      height: auto;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
+      flex-shrink: 0;
+      display: block;
+    }
+    .cover-text {
+      flex: 1;
+      min-width: 180px;
+    }
+    .cover-tag {
+      display: inline-block;
+      background: #ffedd5;
       color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
-    .hero p {
+    .cover-text h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      color: var(--text);
+    }
+    .cover-text p {
       margin: 0;
       font-size: 14px;
       color: var(--muted);
+      line-height: 1.5;
+    }
+    @media (max-width: 520px) {
+      .cover-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 14px;
+      }
+      .cover-photo {
+        width: 190px;
+      }
     }
     .app-grid {
       display: grid;
@@ -102,9 +145,13 @@
   </header>
 
   <main>
-    <section class="hero">
-      <h1>今天想练什么？</h1>
-      <p>选择一个小工具开始练习吧</p>
+    <section class="cover-card">
+      <img class="cover-photo" src="./assets/cover.jpg" alt="Mia 封面照片" />
+      <div class="cover-text">
+        <span class="cover-tag">Mia 的专属乐园</span>
+        <h1>今天想练什么？</h1>
+        <p>选一个小工具开始今天的练习吧 ✨</p>
+      </div>
     </section>
 
     <section id="appGrid" class="app-grid"></section>
