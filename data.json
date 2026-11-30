@@ -34,6 +34,76 @@
       "char": "马",
       "status": "unknown",
       "note": ""
+    },
+    "花": {
+      "char": "花",
+      "status": "unknown",
+      "note": ""
+    },
+    "鸟": {
+      "char": "鸟",
+      "status": "unknown",
+      "note": ""
+    },
+    "鱼": {
+      "char": "鱼",
+      "status": "unknown",
+      "note": ""
+    },
+    "虫": {
+      "char": "虫",
+      "status": "unknown",
+      "note": ""
+    },
+    "一": {
+      "char": "一",
+      "status": "unknown",
+      "note": ""
+    },
+    "二": {
+      "char": "二",
+      "status": "unknown",
+      "note": ""
+    },
+    "三": {
+      "char": "三",
+      "status": "unknown",
+      "note": ""
+    },
+    "四": {
+      "char": "四",
+      "status": "unknown",
+      "note": ""
+    },
+    "五": {
+      "char": "五",
+      "status": "unknown",
+      "note": ""
+    },
+    "六": {
+      "char": "六",
+      "status": "unknown",
+      "note": ""
+    },
+    "七": {
+      "char": "七",
+      "status": "unknown",
+      "note": ""
+    },
+    "八": {
+      "char": "八",
+      "status": "unknown",
+      "note": ""
+    },
+    "九": {
+      "char": "九",
+      "status": "unknown",
+      "note": ""
+    },
+    "十": {
+      "char": "十",
+      "status": "unknown",
+      "note": ""
     }
   }
 }
