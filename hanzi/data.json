@@ -47,7 +47,7 @@
     },
     "鱼": {
       "char": "鱼",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "虫": {
