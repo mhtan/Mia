@@ -277,7 +277,7 @@
     },
     "狗": {
       "char": "狗",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "家": {
