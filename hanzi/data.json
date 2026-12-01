@@ -412,7 +412,7 @@
     },
     "水": {
       "char": "水",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "狼": {
