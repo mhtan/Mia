@@ -247,7 +247,7 @@
     },
     "开": {
       "char": "开",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "星": {
