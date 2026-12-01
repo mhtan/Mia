@@ -362,7 +362,7 @@
     },
     "月": {
       "char": "月",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "口": {
