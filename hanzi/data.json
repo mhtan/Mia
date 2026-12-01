@@ -327,7 +327,7 @@
     },
     "少": {
       "char": "少",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "耳": {
