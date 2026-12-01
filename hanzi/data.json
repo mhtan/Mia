@@ -407,7 +407,7 @@
     },
     "雨": {
       "char": "雨",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "水": {
