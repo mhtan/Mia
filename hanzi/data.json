@@ -262,7 +262,7 @@
     },
     "阳": {
       "char": "阳",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "光": {
