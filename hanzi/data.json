@@ -317,7 +317,7 @@
     },
     "树": {
       "char": "树",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "人": {
