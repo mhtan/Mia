@@ -312,7 +312,7 @@
     },
     "只": {
       "char": "只",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "树": {
