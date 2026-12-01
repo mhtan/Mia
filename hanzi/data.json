@@ -222,7 +222,7 @@
     },
     "后": {
       "char": "后",
-      "status": "unsure",
+      "status": "known",
       "note": ""
     },
     "走": {
