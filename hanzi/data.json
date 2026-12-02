@@ -37,7 +37,7 @@
     },
     "花": {
       "char": "花",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "鸟": {
