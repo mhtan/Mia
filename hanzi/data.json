@@ -419,6 +419,26 @@
       "char": "狼",
       "status": "unknown",
       "note": ""
+    },
+    "主": {
+      "char": "主",
+      "status": "unknown",
+      "note": ""
+    },
+    "衣": {
+      "char": "衣",
+      "status": "unknown",
+      "note": ""
+    },
+    "画": {
+      "char": "画",
+      "status": "unknown",
+      "note": ""
+    },
+    "雪": {
+      "char": "雪",
+      "status": "unknown",
+      "note": ""
     }
   }
 }
