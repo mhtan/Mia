@@ -42,7 +42,7 @@
     },
     "鸟": {
       "char": "鸟",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "鱼": {
