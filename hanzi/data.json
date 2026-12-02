@@ -417,7 +417,7 @@
     },
     "狼": {
       "char": "狼",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "主": {
