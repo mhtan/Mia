@@ -422,7 +422,7 @@
     },
     "主": {
       "char": "主",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "衣": {
