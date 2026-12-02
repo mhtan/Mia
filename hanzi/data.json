@@ -444,6 +444,26 @@
       "char": "爷",
       "status": "unknown",
       "note": ""
+    },
+    "想": {
+      "char": "想",
+      "status": "unknown",
+      "note": ""
+    },
+    "床": {
+      "char": "床",
+      "status": "unknown",
+      "note": ""
+    },
+    "哭": {
+      "char": "哭",
+      "status": "unknown",
+      "note": ""
+    },
+    "听": {
+      "char": "听",
+      "status": "unknown",
+      "note": ""
     }
   }
 }
