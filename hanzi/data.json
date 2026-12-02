@@ -172,7 +172,7 @@
     },
     "大": {
       "char": "大",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "儿": {
