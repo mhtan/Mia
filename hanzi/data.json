@@ -452,7 +452,7 @@
     },
     "床": {
       "char": "床",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "哭": {
