@@ -462,7 +462,7 @@
     },
     "听": {
       "char": "听",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     }
   }
