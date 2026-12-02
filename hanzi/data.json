@@ -457,7 +457,7 @@
     },
     "哭": {
       "char": "哭",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "听": {
