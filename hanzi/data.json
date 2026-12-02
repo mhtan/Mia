@@ -427,7 +427,7 @@
     },
     "衣": {
       "char": "衣",
-      "status": "unknown",
+      "status": "known",
       "note": ""
     },
     "画": {
