@@ -8,13 +8,31 @@
     if (saved === "0") soundOn = false;
   } catch (e) {}
 
+  function pickBestZhVoice() {
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    if (!voices.length) return null;
+    const preferredNames = [
+      "tingting", "ting-ting", "xiaoxiao", "yaoyao", "huihui",
+      "meijia", "sin-ji", "google 普通话", "siri"
+    ];
+    const zhVoices = voices.filter(v => (v.lang || "").toLowerCase().startsWith("zh"));
+    for (const key of preferredNames) {
+      const match = zhVoices.find(v => (v.name || "").toLowerCase().includes(key));
+      if (match) return match;
+    }
+    return zhVoices.find(v => (v.lang || "").toLowerCase().includes("zh-cn")) || zhVoices[0] || null;
+  }
+
   function speakText(text) {
     if (!text || !("speechSynthesis" in window)) return;
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "zh-CN";
-      utter.rate = 0.85;
+      const voice = pickBestZhVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = text.length <= 2 ? 0.65 : 0.78;
+      utter.pitch = 1.08;
       window.speechSynthesis.speak(utter);
     } catch (e) {}
   }
