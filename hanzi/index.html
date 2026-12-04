@@ -89,6 +89,35 @@
       color: #475569;
       font-weight: 500;
     }
+    .listen-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 320px;
+      margin: 18px auto 8px;
+    }
+    .listen-option {
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: 68px;
+      line-height: 1.2;
+      padding: 20px 10px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .listen-option:active { transform: scale(0.95); }
+    .listen-option.correct {
+      background: var(--green-bg);
+      border-color: #22c55e;
+      color: var(--green);
+    }
+    .listen-option.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
     .char-chip {
       display: inline-block;
       margin: 4px;
@@ -155,6 +184,7 @@
   <nav>
     <button id="tab-bank" class="active" onclick="switchTab('bank')">字库</button>
     <button id="tab-review" onclick="switchTab('review')">复习</button>
+    <button id="tab-listen" onclick="switchTab('listen')">听音找字</button>
     <button id="tab-sentence" onclick="switchTab('sentence')">自动造句</button>
   </nav>
 
@@ -203,6 +233,10 @@
     <!-- 复习 -->
     <section id="panel-review" class="panel">
       <div class="card review-card" id="reviewBox"></div>
+    </section>
+
+    <section id="panel-listen" class="panel">
+      <div class="card review-card" id="listenBox"></div>
     </section>
 
     <!-- 自动造句 -->
@@ -526,12 +560,13 @@
 
     function switchTab(tab) {
       playTone("tap");
-      ["bank", "review", "sentence"].forEach(t => {
+      ["bank", "review", "listen", "sentence"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("active", t === tab);
         document.getElementById("panel-" + t).classList.toggle("active", t === tab);
       });
       if (tab === "bank") renderBank();
       if (tab === "review") startReviewRound();
+      if (tab === "listen") startListenRound();
       if (tab === "sentence") generateAutoSentence();
     }
 
@@ -840,6 +875,96 @@
       }
       saveState();
       nextReviewCard();
+    }
+
+    const SIMILAR_CHAR_GROUPS = [
+      ["女", "好", "妈", "姐", "妹", "奶"],
+      ["猫", "狗", "狼", "马", "鸟", "鱼", "虫", "鸭"],
+      ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"],
+      ["山", "水", "火", "木", "日", "月"],
+      ["大", "小", "人", "口", "手", "足"],
+      ["云", "雨", "雪", "风"],
+      ["车", "回", "门", "书", "笔"],
+      ["花", "草", "树", "叶", "果", "美"]
+    ];
+
+    let listenQueue = [];
+    let currentListenTarget = null;
+    let listenLocked = false;
+
+    function startListenRound() {
+      const all = Object.values(state.words);
+      if (!all.length) {
+        document.getElementById("listenBox").innerHTML = '<div class="empty">字库为空，先去“字库”添加汉字吧。</div>';
+        return;
+      }
+      listenQueue = shuffle(all.map(w => w.char));
+      nextListenQuestion();
+    }
+
+    function pickListenOptions(targetChar) {
+      const options = [targetChar];
+      const group = SIMILAR_CHAR_GROUPS.find(g => g.includes(targetChar));
+      const bankChars = Object.keys(state.words);
+
+      if (group) {
+        const sameGroupInBank = shuffle(group.filter(c => c !== targetChar && bankChars.includes(c)));
+        for (const c of sameGroupInBank) {
+          if (options.length >= 4) break;
+          options.push(c);
+        }
+        const sameGroupExtra = shuffle(group.filter(c => c !== targetChar && !options.includes(c)));
+        for (const c of sameGroupExtra) {
+          if (options.length >= 4) break;
+          options.push(c);
+        }
+      }
+
+      const otherBank = shuffle(bankChars.filter(c => !options.includes(c)));
+      for (const c of otherBank) {
+        if (options.length >= 4) break;
+        options.push(c);
+      }
+
+      return shuffle(options);
+    }
+
+    function nextListenQuestion() {
+      if (!listenQueue.length) {
+        startListenRound();
+        return;
+      }
+      listenLocked = false;
+      currentListenTarget = listenQueue.shift();
+      const options = pickListenOptions(currentListenTarget);
+      const safeTarget = escapeHtml(currentListenTarget);
+
+      document.getElementById("listenBox").innerHTML = `
+        <div style="margin-bottom:8px;">
+          <button class="btn btn-primary" style="font-size:20px;padding:12px 26px;border-radius:999px;" onclick="speakText('${safeTarget}')">🔊 再念一遍</button>
+        </div>
+        <div class="hint" id="listenFeedback" style="min-height:22px;font-size:15px;">听一听，找出对应的汉字</div>
+        <div class="listen-grid">
+          ${options.map(c => `<button class="listen-option" onclick="checkListenAnswer(this, '${escapeHtml(c)}')">${escapeHtml(c)}</button>`).join("")}
+        </div>
+      `;
+      speakText(currentListenTarget);
+    }
+
+    function checkListenAnswer(btn, chosenChar) {
+      if (listenLocked) return;
+      const feedback = document.getElementById("listenFeedback");
+      if (chosenChar === currentListenTarget) {
+        listenLocked = true;
+        btn.classList.add("correct");
+        playTone("know");
+        if (feedback) feedback.innerHTML = `<span style="color:var(--green);font-weight:600;">🎉 答对了！就是“${escapeHtml(currentListenTarget)}”</span>`;
+        setTimeout(() => nextListenQuestion(), 1100);
+      } else {
+        btn.classList.add("wrong");
+        playTone("unknow");
+        if (feedback) feedback.innerHTML = `<span style="color:var(--red);">再听一遍试试看~</span>`;
+      }
     }
 
     function generateAutoSentence() {
