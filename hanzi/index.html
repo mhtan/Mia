@@ -8,30 +8,86 @@
   <style>
     .word-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+      gap: 12px;
     }
     .word-item {
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 8px;
+      padding: 12px 8px;
       text-align: center;
       background: #fff;
       cursor: pointer;
     }
     .word-char {
       font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
-      font-size: 32px;
+      font-size: 46px;
       line-height: 1.2;
       display: block;
     }
     .review-card { text-align: center; padding: 26px 16px; }
     .big-char {
       font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
-      font-size: 96px;
-      line-height: 1.2;
-      margin: 8px 0;
+      font-size: 132px;
+      line-height: 1.15;
+      margin: 10px 0;
       cursor: pointer;
+    }
+    .word-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .word-modal-backdrop.open { display: flex; }
+    .word-modal {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      position: relative;
+    }
+    .word-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 18px;
+      cursor: pointer;
+      line-height: 32px;
+    }
+    .img-hint-box {
+      display: none;
+      margin: 8px auto 6px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      max-width: 240px;
+    }
+    .img-hint-box.show { display: block; }
+    .img-hint-emoji {
+      font-size: 68px;
+      line-height: 1.1;
+      display: block;
+    }
+    .img-hint-label {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #475569;
+      font-weight: 500;
     }
     .char-chip {
       display: inline-block;
@@ -165,6 +221,9 @@
     </section>
   </main>
 
+  <div class="word-modal-backdrop" id="wordModal" onclick="if (event.target === this) closeWordModal()">
+    <div class="word-modal" id="wordModalContent"></div>
+  </div>
   <script src="../shared/audio.js"></script>
   <script>
     const STORAGE_KEY = "mia_hanzi_app_v1";
@@ -563,7 +622,7 @@
         const safeChar = escapeHtml(w.char);
         const safeNote = w.note ? `<div class="hint" style="margin-top:4px">${escapeHtml(w.note)}</div>` : "";
         return `
-          <div class="word-item" onclick="cycleWord('${safeChar}')">
+          <div class="word-item" onclick="openWordModal('${safeChar}')">
             <span class="word-char">${safeChar}</span>
             <span class="badge s-${s}">${STATUS_LABEL[s]}</span>
             ${safeNote}
@@ -571,6 +630,126 @@
           </div>
         `;
       }).join("");
+    }
+
+    const CHAR_IMAGE_HINTS = {
+      "妈": { icon: "👩", label: "妈妈" },
+      "姐": { icon: "👧", label: "姐姐" },
+      "好": { icon: "👍", label: "好棒" },
+      "女": { icon: "👧", label: "女孩" },
+      "车": { icon: "🚗", label: "一辆小车" },
+      "回": { icon: "🏠", label: "回家" },
+      "马": { icon: "🐴", label: "一匹小马" },
+      "花": { icon: "🌸", label: "一朵花" },
+      "鸟": { icon: "🐦", label: "一只小鸟" },
+      "鱼": { icon: "🐟", label: "一条小鱼" },
+      "虫": { icon: "🐛", label: "一条小虫" },
+      "一": { icon: "1️⃣", label: "数字 1" },
+      "二": { icon: "2️⃣", label: "数字 2" },
+      "三": { icon: "3️⃣", label: "数字 3" },
+      "四": { icon: "4️⃣", label: "数字 4" },
+      "五": { icon: "5️⃣", label: "数字 5" },
+      "六": { icon: "6️⃣", label: "数字 6" },
+      "七": { icon: "7️⃣", label: "数字 7" },
+      "八": { icon: "8️⃣", label: "数字 8" },
+      "九": { icon: "9️⃣", label: "数字 9" },
+      "十": { icon: "🔟", label: "数字 10" },
+      "鸭": { icon: "🦆", label: "一只小鸭" },
+      "子": { icon: "🧒", label: "孩子" },
+      "美": { icon: "🌺", label: "美丽" },
+      "山": { icon: "⛰️", label: "大山" },
+      "水": { icon: "💧", label: "水滴" },
+      "火": { icon: "🔥", label: "火苗" },
+      "木": { icon: "🌳", label: "树木" },
+      "日": { icon: "☀️", label: "太阳" },
+      "月": { icon: "🌙", label: "月亮" },
+      "人": { icon: "🧑", label: "一个人" },
+      "口": { icon: "👄", label: "嘴巴" },
+      "手": { icon: "✋", label: "小手" },
+      "足": { icon: "🦶", label: "小脚" },
+      "大": { icon: "🐘", label: "大象" },
+      "小": { icon: "🐜", label: "小蚂蚁" },
+      "猫": { icon: "🐱", label: "小猫" },
+      "狗": { icon: "🐶", label: "小狗" },
+      "树": { icon: "🌲", label: "大树" },
+      "云": { icon: "☁️", label: "白云" },
+      "雨": { icon: "🌧️", label: "下雨" },
+      "雪": { icon: "❄️", label: "雪花" },
+      "风": { icon: "🌬️", label: "刮风" },
+      "门": { icon: "🚪", label: "大门" },
+      "书": { icon: "📖", label: "书本" },
+      "笔": { icon: "✏️", label: "铅笔" },
+      "球": { icon: "⚽", label: "皮球" },
+      "果": { icon: "🍎", label: "水果" },
+      "苹": { icon: "🍎", label: "苹果" },
+      "吃": { icon: "🍽️", label: "吃饭" },
+      "喝": { icon: "🥤", label: "喝水" },
+      "跑": { icon: "🏃", label: "跑步" },
+      "飞": { icon: "✈️", label: "飞翔" },
+      "笑": { icon: "😄", label: "笑脸" },
+      "哭": { icon: "😢", label: "哭泣" }
+    };
+
+    function getImageHintHtml(ch) {
+      const hint = CHAR_IMAGE_HINTS[ch];
+      if (hint) {
+        return `<span class="img-hint-emoji">${hint.icon}</span><div class="img-hint-label">${escapeHtml(hint.label)}</div>`;
+      }
+      const w = state.words[ch];
+      const noteText = w && w.note ? escapeHtml(w.note) : `“${escapeHtml(ch)}”暂无图片提示`;
+      return `<span class="img-hint-emoji">🖼️</span><div class="img-hint-label">${noteText}</div>`;
+    }
+
+    function toggleImageHint(boxId, ch) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (box.classList.contains("show")) {
+        box.classList.remove("show");
+        return;
+      }
+      box.innerHTML = getImageHintHtml(ch);
+      box.classList.add("show");
+    }
+
+    function openWordModal(ch) {
+      const w = state.words[ch];
+      if (!w) return;
+      const s = normalizeStatus(w);
+      const safeChar = escapeHtml(w.char);
+      const safeNote = w.note ? `<div class="hint" style="margin-bottom:14px">组词提示：${escapeHtml(w.note)}</div>` : '<div style="height:12px"></div>';
+      document.getElementById("wordModalContent").innerHTML = `
+        <button class="word-modal-close" onclick="closeWordModal()" aria-label="关闭">×</button>
+        <div class="row" style="justify-content:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <span class="hint">当前状态：<span class="badge s-${s}">${STATUS_LABEL[s]}</span></span>
+        </div>
+        <div class="row" style="justify-content:center;gap:8px;margin-bottom:4px;">
+          <button class="icon-btn" onclick="speakText('${safeChar}')">🔊 读一遍</button>
+          <button class="icon-btn" onclick="toggleImageHint('modalImgHint','${safeChar}')">🖼️ 看图提示</button>
+        </div>
+        <div id="modalImgHint" class="img-hint-box"></div>
+        <div class="big-char" onclick="speakText('${safeChar}')">${safeChar}</div>
+        ${safeNote}
+        <div class="row">
+          <button class="btn btn-unknow" onclick="setWordStatusFromModal('${safeChar}','unknown')">不认识</button>
+          <button class="btn btn-soft" style="flex:1;padding:15px;font-size:17px;background:var(--blue-bg);color:var(--blue);" onclick="setWordStatusFromModal('${safeChar}','unsure')">不熟悉</button>
+          <button class="btn btn-know" onclick="setWordStatusFromModal('${safeChar}','known')">认识</button>
+        </div>
+      `;
+      document.getElementById("wordModal").classList.add("open");
+    }
+
+    function closeWordModal() {
+      document.getElementById("wordModal").classList.remove("open");
+    }
+
+    function setWordStatusFromModal(ch, nextStatus) {
+      const w = state.words[ch];
+      if (!w) return;
+      w.status = nextStatus;
+      playTone(nextStatus === "known" ? "know" : nextStatus === "unknown" ? "unknow" : "tap");
+      saveState();
+      renderBank();
+      closeWordModal();
     }
 
     function pickRandom(arr) {
@@ -625,10 +804,12 @@
       const safeChar = escapeHtml(w.char);
       const safeNote = w.note ? `<div class="hint" style="margin-bottom:16px">组词提示：${escapeHtml(w.note)}</div>` : '<div style="height:16px"></div>';
       document.getElementById("reviewBox").innerHTML = `
-        <div class="row" style="justify-content:center;margin-bottom:4px;">
+        <div class="row" style="justify-content:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
           <span class="hint">当前状态：<span class="badge s-${s}">${STATUS_LABEL[s]}</span></span>
           <button class="icon-btn" onclick="speakText('${safeChar}')">🔊 读一遍</button>
+          <button class="icon-btn" onclick="toggleImageHint('reviewImgHint','${safeChar}')">🖼️ 看图提示</button>
         </div>
+        <div id="reviewImgHint" class="img-hint-box"></div>
         <div class="big-char" onclick="speakText('${safeChar}')">${safeChar}</div>
         ${safeNote}
         <div class="row">
