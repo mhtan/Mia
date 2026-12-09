@@ -464,6 +464,21 @@
       "char": "听",
       "status": "known",
       "note": ""
+    },
+    "毛": {
+      "char": "毛",
+      "status": "unknown",
+      "note": ""
+    },
+    "们": {
+      "char": "们",
+      "status": "unknown",
+      "note": ""
+    },
+    "和": {
+      "char": "和",
+      "status": "unknown",
+      "note": ""
     }
   }
 }
